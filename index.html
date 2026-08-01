@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ファルダゴ乾杯日和</title>
+<meta name="description" content="島のみんなの毎日を眺める箱庭">
+<meta name="theme-color" content="#EAD8AC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ファルダゴ">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23EAD8AC'/><circle cx='32' cy='26' r='13' fill='%23C96F4A'/><rect x='18' y='42' width='28' height='7' rx='3.5' fill='%233E9DB0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sand:#EAD8AC; --cream:#FDF6E6; --paper:#FFF6E0;
+  --terra:#C96F4A; --terra-dk:#A8532F; --sea:#3E9DB0; --gold:#E4B54C;
+  --olive:#7C8A4F; --ink:#4A3A28; --mute:#8A7A65; --line:#E6D3A8;
+  --teal:#2F8C86; --plum:#7A5B9B;
+  --font:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--sand); color:var(--ink); font-family:var(--font); font-weight:500;
+  -webkit-text-size-adjust:100%; overflow-wrap:anywhere;
+  padding:0 0 env(safe-area-inset-bottom);
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 40px;}
+a{color:var(--sea);}
+
+/* ガーランド */
+.garland{display:flex;justify-content:center;gap:4px;padding:10px 0 2px;}
+.garland i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:13px solid var(--terra);opacity:.9;}
+.garland i:nth-child(4n+2){border-top-color:var(--sea);}
+.garland i:nth-child(4n+3){border-top-color:var(--gold);}
+.garland i:nth-child(4n+4){border-top-color:var(--olive);}
+
+header{text-align:center;padding:2px 0 8px;}
+header h1{margin:0;font-size:24px;font-weight:900;color:var(--terra-dk);letter-spacing:.06em;}
+header p{margin:2px 0 0;font-size:11px;color:var(--mute);letter-spacing:.22em;}
+
+/* ステータスバー */
+.statusbar{
+  position:sticky;top:0;z-index:20;
+  background:var(--cream);border:2px solid var(--line);border-radius:16px;
+  padding:8px 10px;margin-bottom:8px;box-shadow:0 2px 0 rgba(150,112,63,.12);
+}
+.status-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.status-row + .status-row{margin-top:6px;}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#F0E2C2;color:#6B5333;}
+.pill.season{background:#F5E3BC;}
+.pill.weather{background:#DCEEF3;color:#256574;}
+.pill.fes{background:#FBDCD8;color:#A8402F;}
+.pill.cal{background:#E4F0CE;color:#4C6127;}
+.pill.story{background:#EADFF5;color:var(--plum);}
+.pill.phase{background:#F7E5A8;color:#7A5C15;}
+.pill.day{background:var(--terra);color:#fff;}
+.clock{font-size:14px;font-weight:700;color:#6B5333;font-variant-numeric:tabular-nums;}
+#ctrls{display:flex;flex-wrap:wrap;gap:5px;}
+.btn{
+  font-family:var(--font);font-size:12px;font-weight:700;
+  border:2px solid var(--line);background:#F5E7C6;color:#5E4A31;
+  border-radius:12px;padding:6px 10px;cursor:pointer;min-height:34px;
+}
+.btn:active{transform:translateY(1px);}
+.btn.spd{min-width:38px;}
+.btn.spd.on{background:var(--terra);border-color:var(--terra);color:#fff;}
+.btn.on-sound{background:#4C5BA8;border-color:#4C5BA8;color:#fff;}
+.btn.on-ai{background:var(--teal);border-color:var(--teal);color:#fff;}
+.btn.on-ruins{background:#3F6B4F;border-color:#3F6B4F;color:#fff;}
+.btn.primary{background:var(--terra);border-color:var(--terra);color:#fff;}
+.btn.danger{background:#F7DEDA;border-color:#EBC3BC;color:#A8402F;}
+.btn.big{width:100%;padding:12px;font-size:14px;}
+.btn.file{display:inline-block;}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,.mini:focus-visible,.charchip:focus-visible{outline:3px solid var(--sea);outline-offset:2px;}
+
+/* 箱庭 */
+.stage{border:4px solid var(--line);border-radius:18px;overflow:hidden;background:var(--sand);box-shadow:0 3px 0 rgba(150,112,63,.18);}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;}
+
+/* キャラチップ */
+#charChips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0;}
+.charchip{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  border:2px solid var(--line);background:var(--cream);border-radius:16px;
+  padding:7px 3px;cursor:pointer;font-family:var(--font);min-width:0;
+}
+.charchip.sel{border-color:var(--terra);background:#FBE7D6;}
+.charchip img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--line);}
+.charchip .nm{font-size:12px;font-weight:700;color:var(--ink);}
+.charchip .st{font-size:10px;color:var(--mute);width:100%;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dot{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #D6C7AE;}
+.dot.sm{width:12px;height:12px;border-width:1px;flex:none;margin-top:4px;}
+
+/* キャラパネル */
+.panel{display:flex;gap:12px;background:var(--cream);border:2px solid var(--line);border-radius:18px;padding:12px;margin-bottom:8px;}
+.portrait{width:88px;height:120px;object-fit:contain;background:#F6E9CE;border:1px solid var(--line);border-radius:12px;flex:none;}
+.pbody{min-width:0;flex:1;}
+.pbody h2{margin:0;font-size:18px;font-weight:900;}
+.pbody .meta{margin:0 0 4px;font-size:11px;color:var(--mute);}
+.pbody .persona{margin:0 0 6px;font-size:13px;line-height:1.7;}
+.pbody .line{margin:2px 0;font-size:13px;line-height:1.6;}
+.pbody .line b{background:#F0E2C2;border-radius:999px;padding:1px 8px;margin-right:6px;font-size:11px;}
+.relhead{margin:8px 0 4px;font-size:11px;font-weight:700;color:var(--mute);}
+.rel{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:3px;}
+.rel .rn{width:52px;font-weight:700;flex:none;}
+.rel .bar{flex:1;height:8px;background:#EFDFBB;border-radius:999px;overflow:hidden;}
+.rel .bar i{display:block;height:100%;background:var(--terra);border-radius:999px;}
+.rel .rs{width:88px;text-align:right;flex:none;}
+
+/* タブ */
+#tabs{display:flex;gap:5px;margin-bottom:8px;}
+.tab{
+  flex:1;border:2px solid var(--line);background:var(--cream);color:#5E4A31;
+  border-radius:14px;padding:9px 2px;font-size:11px;font-weight:700;
+  font-family:var(--font);cursor:pointer;min-height:40px;
+}
+.tab.on{background:var(--terra);border-color:var(--terra);color:#fff;}
+
+/* 汎用カード */
+.card{background:var(--cream);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;}
+.card h3{margin:0 0 6px;font-size:15px;font-weight:900;}
+.muted{color:var(--mute);font-size:13px;line-height:1.7;}
+.hint{font-size:11px;color:var(--mute);line-height:1.7;margin:6px 0;}
+.ok{font-size:12px;font-weight:700;color:#2E7D57;margin:6px 0;}
+.ng{font-size:12px;font-weight:700;color:#B03A2E;margin:6px 0;}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.fld{display:block;font-size:11px;font-weight:700;color:var(--mute);margin:10px 0 3px;}
+input[type=text],input[type=password],select{
+  width:100%;font-family:var(--font);font-size:14px;color:var(--ink);
+  border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;
+}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px;}
+
+/* できごと */
+.loglist{list-style:none;margin:0;padding:0;}
+.loglist li{font-size:13px;line-height:1.7;padding:6px 0;border-bottom:1px solid var(--line);}
+.loglist li:last-child{border-bottom:0;}
+.lt{font-size:10px;color:#AA9878;margin-right:8px;}
+
+/* かいわ */
+.filters{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.chip{border:2px solid var(--line);background:var(--cream);color:#5E4A31;border-radius:12px;
+  padding:6px 10px;font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer;min-height:32px;}
+.chip.on{background:var(--terra);border-color:var(--terra);color:#fff;}
+.chip.ai.on{background:var(--teal);border-color:var(--teal);}
+.chip.fav.on{background:var(--gold);border-color:var(--gold);color:#5E4A31;}
+.chip.danger{margin-left:auto;background:#F7DEDA;border-color:#EBC3BC;color:#A8402F;}
+.talk{background:var(--cream);border:2px solid var(--line);border-radius:16px;padding:11px;margin-bottom:8px;}
+.talk.ai{background:#E9F5F2;border-color:#B6DCD5;}
+.talk.fav{background:#FBF0D5;border-color:var(--gold);}
+.thead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;}
+.tmeta{margin:0;font-size:11px;color:var(--mute);}
+.aimark{color:var(--teal);}
+.tbtns{display:flex;gap:4px;flex:none;}
+.mini{border:1px solid var(--line);background:#fff;color:#5E4A31;border-radius:9px;
+  padding:3px 8px;font-size:12px;font-family:var(--font);cursor:pointer;min-height:28px;}
+.mini.starred{background:var(--gold);border-color:var(--gold);color:#fff;}
+.mini.danger{color:#A8402F;border-color:#EBC3BC;font-size:11px;}
+.say{display:flex;align-items:flex-start;gap:7px;}
+.say p{margin:1px 0;font-size:13px;line-height:1.75;}
+
+/* 絵日記 */
+.diary{background:var(--paper);border:2px dashed #DCC189;border-radius:18px;padding:14px;margin-bottom:12px;
+  box-shadow:0 3px 0 rgba(150,112,63,.12);}
+.tilt-a{transform:rotate(.5deg);} .tilt-b{transform:rotate(-.5deg);}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
+.dhead h3{margin:0;font-size:15px;font-weight:900;color:var(--terra-dk);}
+.wx{font-size:22px;}
+.faces{display:flex;gap:4px;align-items:center;margin-bottom:6px;}
+.faces img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--line);}
+.dline{margin:2px 0;font-size:13px;line-height:1.75;}
+.quote{margin-top:8px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:8px 10px;}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 3px;font-size:11px;font-weight:700;color:var(--mute);}
+.qhead p{margin:0;}
+.ainote{margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;}
+
+/* ものがたり */
+.arc{padding:12px 14px;}
+.ahead{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.ahead h3{margin:0;font-size:14px;}
+.badge{font-size:10px;font-weight:700;border-radius:999px;padding:3px 9px;background:#EDE6D8;color:var(--mute);flex:none;}
+.badge.done{background:#DCF0E3;color:#2E7D57;}
+.badge.active{background:#EADFF5;color:var(--plum);}
+.chapters{list-style:none;margin:8px 0 0;padding:0;}
+.chapters li{font-size:12px;color:#6B5A45;line-height:1.9;}
+
+/* 設定 */
+.bdrow,.ptrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);}
+.bdrow:last-of-type,.ptrow:last-of-type{border-bottom:0;}
+.bdrow .nm,.ptrow .nm{font-size:13px;font-weight:700;width:62px;flex:none;}
+.bdrow select{width:auto;flex:1;}
+.pthumb{width:44px;height:58px;object-fit:contain;background:#F6E9CE;border:1px solid var(--line);border-radius:9px;flex:none;}
+.pthumb.empty{display:flex;align-items:center;justify-content:center;}
+.foot{text-align:center;font-size:11px;color:var(--mute);margin-top:14px;line-height:1.8;}
+
+@media (max-width:400px){
+  header h1{font-size:21px;}
+  .charchip img{width:32px;height:32px;}
+  .portrait{width:72px;height:100px;}
+  .rel .rs{width:76px;}
+}
+@media (prefers-reduced-motion: reduce){
+  .tilt-a,.tilt-b{transform:none;}
+  .btn:active{transform:none;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <header>
+    <h1>ファルダゴ乾杯日和</h1>
+    <p>HAKONIWA ・ 島のみんなの毎日を眺める</p>
+  </header>
+  <div class="statusbar">
+    <div class="status-row" id="statusChips"></div>
+    <div class="status-row" id="ctrls"></div>
+  </div>
+  <div class="stage"><canvas id="cv" width="960" height="680"></canvas></div>
+  <div id="charChips"></div>
+  <div id="charPanel" hidden></div>
+  <nav id="tabs"></nav>
+  <section id="tabBody"></section>
+  <p class="foot">キャラをタップすると様子が見られます 🍊<br>夜19時、みんなが集まったら乾杯!</p>
+</div>
+<script>
+/* =========================================================
+   ファルダゴ乾杯日和 — スマホ用 単体HTML版
+   外部ライブラリなし。このファイル1つで動きます。
+   ・進み具合、関係性、絵日記、会話ログはこの端末に自動保存
+   ・AI会話を使うときは、画面の「設定」からAPIキーを登録
+   ・立ち絵は「設定」から画像を選ぶと反映されます
+   ========================================================= */
+
+const DEFAULT_PORTRAITS = {
+  leo: "",     // ← ここにレオの立ち絵URLを貼れます
+  tierra: "",  // ← ティエラ
+  wayne: "",   // ← ウェイン
+  romdo: "",   // ← ロムド
+};
+
+/* ===================== 基本データ ===================== */
+const W = 960, H = 680;
+
+const LOCS = {
+  workshop:{ name:"レオの魔導具工房", x:40,  y:66,  w:220, h:158, indoor:true,  floor:"#EFE2CB", wall:"#B98D5A", bed:{x:70, y:96} },
+  diner:   { name:"食堂(ウェインの実家)", x:392, y:36,  w:186, h:140, indoor:true,  floor:"#F3E4C6", wall:"#B06A44", bed:{x:548, y:66} },
+  shop:    { name:"ティエラの装飾品店", x:706, y:66,  w:212, h:150, indoor:true,  floor:"#F5E7D2", wall:"#C08A9A", bed:{x:888, y:96} },
+  bureau:  { name:"遺跡管理局", x:44,  y:344, w:206, h:150, indoor:true,  floor:"#E9E3CF", wall:"#7C8A4F", bed:null },
+  guild:   { name:"ギルド連合本部", x:712, y:340, w:206, h:158, indoor:true,  floor:"#EDE0C4", wall:"#8A6B4C", bed:{x:888, y:472} },
+  common:  { name:"共用スペース", x:388, y:432, w:200, h:148, indoor:true,  floor:"#F8ECD2", wall:"#C96F4A", bed:null },
+  plaza:   { name:"広場", x:306, y:226, w:352, h:158, indoor:false },
+  port:    { name:"港", x:120, y:560, w:230, h:56, indoor:false },
+};
+
+const CHARS_DEF = [
+  { id:"leo", name:"レオ", meta:"20代前半・魔導具エンジニア",
+    persona:"知識欲のかたまりの魔導具エンジニア。頭は切れるが、たまに一人で突っ走る。没頭すると寝食を忘れる。実はビビり。",
+    hair:"#BFE4EF", hairEdge:"#8FC4D8", skin:"#FFE3C8", outfit:"#5B7FB5", eye:"#3F8A57",
+    home:"workshop", work:"workshop" },
+  { id:"tierra", name:"ティエラ", meta:"10代後半・装飾品店の店主(代理)",
+    persona:"おっとり見えて肝が据わった装飾品店の看板娘。倒れたおばあちゃんに代わって、最近ファルダゴへ。好奇心旺盛。",
+    hair:"#F4A24C", hairEdge:"#D97F2E", skin:"#FFE9D2", outfit:"#E8798A", eye:"#45B8C8",
+    home:"shop", work:"shop" },
+  { id:"wayne", name:"ウェイン", meta:"20代前半・遺跡管理局 職員",
+    persona:"楽天的で陽気な遺跡管理局員。実家は食堂で料理上手(食材はときどき謎)。元冒険者で、腕はかなり立つ。",
+    hair:"#F3D36B", hairEdge:"#D9B23F", skin:"#FFE3C8", outfit:"#9A7040", eye:"#D08030",
+    home:"diner", work:"bureau" },
+  { id:"romdo", name:"ロムド", meta:"20代前半・ギルド連合本部 職員",
+    persona:"ギルド連合本部の兄貴肌。口は悪いが面倒見がよく、島じゅうに顔が利く。",
+    hair:"#2E2438", hairEdge:"#1F1828", skin:"#B5875F", outfit:"#7A6A55", eye:"#8A4A3F",
+    wrap:"#6E7F58",
+    home:"guild", work:"guild" },
+];
+
+/* AI会話用の口調シート */
+const AI_STYLE = {
+  leo: "一人称は「俺」。理屈っぽく早口だが、照れると口ごもる(「べ、別に…」)。実はビビりで、ロムドの前では少し弱気。",
+  tierra: "一人称は「私」。誰に対しても敬語を使わず「〜だよ」「〜だね」。おっとりした話し方だが芯は強い。",
+  wayne: "一人称は「俺」。「〜だよ」「〜だね」の柔らかい口調(「〜だぜ」は絶対に使わない)。陽気で世話焼き。料理の話が好き。",
+  romdo: "一人称は「俺」。「〜だろ」「〜しろよ」など言葉は粗いが、根は優しい兄貴肌。",
+};
+
+/* ===================== シナリオ(固定セリフ) ===================== */
+const SCENARIO = {
+  charLines: {
+    leo: {
+      work: ["この回路、もっと軽量化できるはずだ…","閃いた!!俺は天才かもしれない","補給は後回しでいい","冒険者の声、設計に反映しないとな"],
+      idle: ["…今、変な物音しなかった?","新しい素材、入荷してないかな","潮風は精密機器の敵なんだよな…"],
+      dinner: ["腹減った…","今日の飯はなんだ?"],
+    },
+    tierra: {
+      work: ["いらっしゃいませ〜","この石、遺跡島のものかしら","おばあちゃんの帳簿、読み解けてきたわ","飾り紐、もう少し仕入れようかな"],
+      idle: ["ファルダゴの風、気持ちいい…","あの露店、気になる…!","冒険者さんのお話、面白いなあ"],
+      dinner: ["いただきます!","この時間、好きだなあ"],
+    },
+    wayne: {
+      work: ["今日の巡回はこのルートだよ","無茶する冒険者が多くて困るなあ","装備チェックはちゃんとしてね","夜ごはん、何作ろうかな"],
+      idle: ["いい匂いがする!","ちょっと寄り道してこ","平和が一番だよねえ"],
+      dinner: ["はい、あつあつだよ","おかわりあるからね"],
+    },
+    romdo: {
+      work: ["このクエスト、報酬が見合ってねえな。差し戻しだ","次!依頼の受付はこっちだ","商人ギルドと調整しとくか","書類は溜める前に片せ、俺"],
+      idle: ["あいつら、元気にしてるか見に行くか","ん、いい風だ","顔つなぎも仕事のうちだ"],
+      dinner: ["今日も集まったな","こぼすなよ"],
+    },
+  },
+  talks: {
+    pair: {
+      "leo|tierra": [
+        [["tierra","レオ、それ何を作ってるの?"],["leo","聞いて驚け!片手で灯りと地図が出る魔導具だ"],["tierra","わあ、冒険者さんが喜びそうだね!"]],
+        [["leo","ティエラの店の石、研究に貸してくれない?"],["tierra","ふふ、壊さないなら良いよ"]],
+        [["tierra","工房の灯り、昨日も遅くまでついてたね"],["leo","み、見てたのか…"]],
+      ],
+      "leo|wayne": [
+        [["wayne","レオ、昨日も徹夜だったでしょ"],["leo","な、なんで分かるんだよ"],["wayne","顔に書いてあるよ。ごはん食べな"]],
+        [["leo","この新型、管理局でテストさせてくれ!"],["wayne","良いけど、爆発しないやつにしてよ?"]],
+        [["wayne","今夜は煮込みにするよ"],["leo","肉の出どころだけ教えてくれ…頼む…"]],
+      ],
+      "leo|romdo": [
+        [["romdo","レオ、無茶してねえだろうな"],["leo","し、してない…です"],["romdo","敬語になってんぞ"]],
+        [["romdo","お前の魔導具、ギルドで評判いいぞ"],["leo","!…そ、そうか。ふふん"]],
+      ],
+      "tierra|wayne": [
+        [["wayne","新作の煮込み、味見してみない?"],["tierra","…この紫色のお肉、なあに?"],["wayne","聞かない方が美味しく食べられるよ"]],
+        [["tierra","ウェインは昔、冒険者だったんだよね"],["wayne","うん、まあね。今は支える側が性に合ってるんだ"]],
+      ],
+      "tierra|romdo": [
+        [["romdo","店はどうだ。困りごとがあれば言え"],["tierra","うん!みんな親切にしてくれるよ"],["romdo","そうか。何かあれば俺の顔を使え"]],
+        [["tierra","ロムドって、本当に顔が広いんだね"],["romdo","まあな。この島は人の縁でできてんだ"]],
+      ],
+      "wayne|romdo": [
+        [["romdo","例の遺跡の報告書、回しといたぞ"],["wayne","助かるよ。今度なんか奢るね"],["romdo","魔獣肉以外にしろよ"]],
+        [["wayne","最近、島が平和で良いねえ"],["romdo","お前がそう言うと、なんか起きそうで怖えな"]],
+      ],
+    },
+    trio: {
+      "leo|tierra|wayne": [
+        [["tierra","あれ、ロムドは?"],["wayne","本部の仕事が長引いてるみたいだよ"],["leo","あとで差し入れでも持っていくか"]],
+      ],
+      "romdo|tierra|wayne": [
+        [["romdo","レオのやつ、また工房か"],["wayne","ふふ、あとで様子を見てくるよ"],["tierra","ごはん、取っておいてあげようね"]],
+      ],
+      "leo|romdo|tierra": [
+        [["romdo","ウェインがいないと、食卓が静かだな"],["tierra","早く帰ってこないかな"],["leo","…あいつの飯が食いたい、とかじゃないからな"]],
+      ],
+    },
+    quad: [
+      [["wayne","今日もたくさん作ったよ"],["romdo","相変わらず量がおかしいだろ"],["tierra","私、おかわりする!"],["leo","…じゃあ俺も"]],
+      [["romdo","そういや、来週は市が立つらしいぞ"],["tierra","えっ、行きたい!"],["wayne","じゃあみんなで行こうよ"],["leo","人混みか…まあ、付き合う"]],
+    ],
+  },
+  special: {
+    kanpai: { say:"乾杯!!", logAll:"🍻 4人そろって乾杯!今日もいい日だ", logSome:"🍻 今日は3人で乾杯" },
+    nightSpecials: [
+      { label:"レオの没頭デー", chance:0.3, absentee:"leo", stayAt:"workshop",
+        morningLog:"レオの工房から、朝までカタカタと音がしていたらしい…",
+        kanpaiLog:"🍻 3人で乾杯。(レオは工房にこもっている…)",
+        actionText:"工房にこもって没頭中…", moodText:"集中モード(周りが見えていない)",
+        soloLines:["この構造…いける、いけるぞ…!","あと少し、あと少しだけ…","…もう夜?さっき朝だった気がするんだけどな"],
+        visits:[
+          { visitor:"wayne", time:20.5, log:"ウェインが、工房にこもるレオへ差し入れを持って行った",
+            lines:[["wayne","差し入れ。ちゃんと食べなよ、レオ"],["leo","わ、悪い…助かる"]] },
+        ] },
+    ],
+  },
+  events: [
+    { id:"mystery_meat", chance:0.35, time:[19.4,21], where:"common", need:["wayne","romdo"], requireKanpai:true,
+      lines:[["wayne","今日は特製・魔獣スジ肉の煮込みだよ!",0],["romdo","おい、この肉なんだ",8],["tierra","(…意外とおいしい)",16],["leo","俺はスープだけで…",24]],
+      log:"ウェインが謎の魔獣肉料理をふるまった。ロムドが遠い目をしている…" },
+    { id:"omoide_banashi", chance:0.25, time:[19.6,21], where:"common", need:["romdo","leo"], requireKanpai:true,
+      lines:[["romdo","そういや、レオのガキの頃はなあ…",0],["leo","や、やめろって!その話は!",7],["tierra","えっ、聞きたい聞きたい!",14],["wayne","あはは、いいねえ",20]],
+      log:"夜ごはんの席で、レオの子どもの頃の話が暴露されそうになった" },
+    { id:"festival_yatai", chance:1, festivalOnly:true, time:[19.3,21], where:"plaza", needAny:3, requireKanpai:true,
+      lines:[["tierra","屋台がいっぱいだよ!",0],["wayne","あっちの串焼き、おいしそうだね",7],["romdo","はぐれるなよ",14],["leo","(ひ、人混みだ…)",20]],
+      log:"みんなで屋台めぐりをした" },
+  ],
+};
+
+/* 関係性が深まると解放される会話 */
+const REL_TALKS = {
+  "leo|tierra": {
+    s2: [[["tierra","レオの説明、最近わかるようになってきたよ"],["leo","ティエラの飲み込みが早いんだ"]]],
+    s3: [[["leo","…この新作、最初にティエラに見せたくてさ"],["tierra","!うん、見せて見せて!"]]],
+  },
+  "leo|wayne": {
+    s2: [[["wayne","はい、夜食。どうせ食べてないでしょ"],["leo","…なんでいつも分かるんだよ"],["wayne","長い付き合いになってきたからね"]]],
+    s3: [[["leo","ウェインがいると、なんか安心するんだよな"],["wayne","ふふ、それ本人に言っちゃう?"],["leo","い、今のなし!"]]],
+  },
+  "leo|romdo": {
+    s2: [[["romdo","レオ、今日は顔色いいな"],["leo","ロムドのおかげで生活リズムが…ちょっとだけ"]]],
+    s3: [[["romdo","お前の魔導具に、俺の仕事は何度も助けられてる"],["leo","…!俺、もっとすごいの作るから"]]],
+  },
+  "tierra|wayne": {
+    s2: [[["tierra","ウェインの料理、おばあちゃんの味に少し似てるんだ"],["wayne","それ、最高の褒め言葉だね"]]],
+    s3: [[["wayne","ティエラは、もうすっかりファルダゴの子だね"],["tierra","えへへ、みんなのおかげだよ"]]],
+  },
+  "tierra|romdo": {
+    s2: [[["romdo","困りごとはないか…って、もう聞き飽きたか"],["tierra","ううん。いつもありがとう、ロムド"]]],
+    s3: [[["tierra","ロムドって、島のお兄ちゃんみたいだね"],["romdo","…悪くねえな、それも"]]],
+  },
+  "wayne|romdo": {
+    s2: [[["romdo","昔のお前なら、もっと無茶してた"],["wayne","今は守りたいものが増えたからね"]]],
+    s3: [[["wayne","ロムドとなら、どんな厄介ごとも何とかなる気がするよ"],["romdo","おう。任せとけ"]]],
+  },
+};
+function relStage(pts){ return pts >= 7 ? 3 : pts >= 3 ? 2 : 1; }
+function relStageLabel(pts){ return pts >= 7 ? "相棒" : pts >= 3 ? "気心知れた" : "なじみ"; }
+
+/* 来客(モブ冒険者) */
+const MOB_DEFS = [
+  { name:"冒険者ガロ", hair:"#8a5a3a", lines:["遺跡島の帰りだ、腹が減った!","ここの煮込みは絶品なんだよな"] },
+  { name:"魔導士ネル", hair:"#7a6ab5", lines:["ファルダゴの魔導具は質がいいのよね","杖の調整、頼もうかしら"] },
+  { name:"剣士ダン",   hair:"#4a4a4a", lines:["ギルドに報告だ","今日の遺跡島は荒れてたな…"] },
+  { name:"商人ポポ",   hair:"#c9a24a", lines:["装飾品を仕入れに来たよ","いい店だねえ"] },
+  { name:"新米リコ",   hair:"#d97f8a", lines:["は、初めての遺跡島…!","装備ってどこで買えますか!?"] },
+];
+/* 島の顔なじみ(名前つきモブ) */
+const NAMED_MOBS = [
+  { name:"ハオシェン", hair:"#3F5D8A",
+    lines:["僕、遺跡管理局のハオシェンです!","先輩みたいな職員になりたいんです","書類仕事、頑張ります!"],
+    prefer:["bureau"],
+    greet:{ wayne:{ mob:"先輩!巡回報告の確認、お願いします!",
+                    reply:"はいはい。ハオシェンは今日も真面目だねえ",
+                    log:"ハオシェンが、管理局のウェイン先輩を訪ねた" } } },
+  { name:"ニノン", hair:"#B56A9F",
+    lines:["連合の書類は、きっちりしないとね","この島、ほんとにいいところだなあ"],
+    prefer:["guild","shop"],
+    greet:{ romdo:{ mob:"ロムドさん、こちらの承認をお願いします",
+                    reply:"おう、置いとけ。…相変わらず仕事が早えな",
+                    log:"ニノンが、本部のロムドに書類を届けた" },
+            tierra:{ mob:"ティエラ、新作の飾り、見せて!",
+                     reply:"ニノン!いらっしゃい、こっちこっち!",
+                     log:"ニノンが、ティエラの店に遊びに来た" } } },
+];
+
+/* ===================== 連作ストーリー ===================== */
+const STORY_ARCS = [
+  {
+    id: "obaachan",
+    title: "おばあちゃんの便り",
+    chapters: [
+      { title:"一通の手紙",
+        morning:"📮 ティエラのもとに、おばあちゃんから手紙が届いた",
+        scenes:[
+          { time:19.5, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+            lines:[["tierra","おばあちゃん、少しずつ歩けるようになったんだって!",0],
+                   ["wayne","よかったねえ。ほら、お祝いにおかわりどうぞ",8],
+                   ["romdo","回復したら、一度この島に呼んでやれ",16],
+                   ["leo","ばあちゃん譲りの商売上手、見てみたいな",24]],
+            log:"みんなでおばあちゃんの回復を喜んだ" },
+        ] },
+      { title:"返事に添えるもの",
+        morning:"ティエラは返事の手紙に、島の花の押し花を添えるらしい",
+        moods:{ leo:"なんだかそわそわしている" },
+        scenes:[
+          { time:17.4, where:"shop", cast:["tierra","leo"],
+            lines:[["leo","押し花を長持ちさせる魔導コーティング、試作してみた",0],
+                   ["tierra","えっ、レオが?わざわざ?",8],
+                   ["leo","ざ、材料が余ってただけだし!",16],
+                   ["tierra","ふふ、ありがとう。おばあちゃん喜ぶよ",24]],
+            log:"レオがティエラの押し花に、特製コーティングを施した" },
+        ] },
+      { title:"船出する手紙",
+        morning:"⛵ ティエラの手紙が、朝いちばんの船で旅立っていった",
+        scenes:[
+          { time:19.5, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+            lines:[["tierra","手紙にね、『いい仲間ができたね』って書いてあったんだ",0],
+                   ["wayne","ふふ、照れるね",8],
+                   ["romdo","見る目のあるばあさんだ",16],
+                   ["leo","…まあ、悪くない仲間だよな",24]],
+            log:"ティエラの手紙の話で、夜がすこし温かくなった" },
+        ] },
+    ],
+    completeLog:"📜 ものがたり『おばあちゃんの便り』おわり",
+    relBonus:[["tierra","leo",2],["tierra","wayne",1],["tierra","romdo",1]],
+  },
+  {
+    id: "maryuu",
+    title: "魔龍の影",
+    chapters: [
+      { title:"港のざわめき",
+        morning:"⚡ 港がざわついている。『遺跡島の奥で、大きな影を見た』と冒険者たちが話しているらしい",
+        moods:{ wayne:"どこか上の空" },
+        scenes:[
+          { time:19.5, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+            lines:[["romdo","連合に報告が上がってる。遺跡島の奥で、でかい影を見たってな",0],
+                   ["tierra","大きな影…?",8],
+                   ["wayne","…そっか",16],
+                   ["leo","(ウェイン、いつもの調子じゃない…)",24]],
+            log:"『大きな影』の噂に、ウェインが静かになった" },
+        ] },
+      { title:"管理局は大忙し",
+        morning:"遺跡管理局に冒険者が列を作っている。調査の申請が殺到しているようだ",
+        moods:{ wayne:"何かを決めた顔をしている" },
+        scenes:[
+          { time:12.4, where:"bureau", cast:["wayne","romdo"],
+            lines:[["romdo","調査隊は連合で編成する。お前が全部背負うことはねえ",0],
+                   ["wayne","…ありがと。でもね、ロムド",8],
+                   ["wayne","今度は、逃げたくないんだ",16],
+                   ["romdo","…そうか。なら、最強の隊にしてやるよ",24]],
+            log:"ロムドが管理局のウェインを訪ねた" },
+        ] },
+      { title:"夜の工房",
+        morning:"レオが工房で何かを作り始めた。材料の注文がいつもの三倍らしい",
+        moods:{ leo:"照れ隠しでぶっきらぼう" },
+        scenes:[
+          { time:20.4, where:"workshop", cast:["leo","wayne"],
+            lines:[["leo","ウェイン、これ。魔獣避けの改良型…お守り、みたいなもんだけど",0],
+                   ["wayne","…レオ",8],
+                   ["leo","べ、別に心配とかじゃなくて!せ、性能テストだから!",16],
+                   ["wayne","うん。大事に持っていくね",24]],
+            log:"レオがウェインに、特製の魔導具を手渡した" },
+        ] },
+      { title:"出立の朝",
+        morning:"⛵ 調査隊が遺跡島へ出発した。ウェインも同行している",
+        expedition:true,
+        scenes:[
+          { time:19.6, where:"dinner", cast:["leo","tierra","romdo"],
+            lines:[["tierra","ウェイン、大丈夫かな…",0],
+                   ["romdo","あいつは強い。信じて待つのが俺らの仕事だ",8],
+                   ["leo","…帰ったら、うまいもん食わせてやらないとな",16]],
+            log:"3人は、ウェインの帰りを待ちながら夜ごはんを囲んだ" },
+        ] },
+      { title:"いつもより特別な乾杯",
+        morning:"島に安堵の空気が流れている。管理局の報告書には『脅威なし』の判が押された",
+        scenes:[
+          { time:19.4, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+            lines:[["wayne","みんな、心配かけてごめんね。それと…ありがとう",0],
+                   ["romdo","おかえり。それで十分だ",8],
+                   ["tierra","今日はいっぱい食べてね!",16],
+                   ["leo","乾杯の音頭は、ウェインな",24]],
+            log:"今夜の乾杯は、いつもより少しだけ特別だった" },
+        ] },
+    ],
+    completeLog:"📜 ものがたり『魔龍の影』おわり",
+    relBonus:[["wayne","leo",2],["wayne","tierra",2],["wayne","romdo",2]],
+  },
+];
+function arcById(id){ return STORY_ARCS.find(function(a){ return a.id === id; }); }
+
+/* ===================== 遺跡島(遠征) ===================== */
+const RUIN_WAYPOINTS = [
+  { x:170, y:520 }, { x:330, y:420 }, { x:520, y:470 },
+  { x:700, y:360 }, { x:520, y:230 }, { x:330, y:300 },
+];
+const RUIN_LINES = {
+  wayne: ["この道、覚えてるな…","みんな、足元に気をつけて","(レオのお守り、あったかいな)"],
+  wayne_sword: ["新しい剣、いい振り心地だ…!","よっ、素振り百回!","刃こぼれなし。いい買い物したなあ"],
+  romdo: ["物資は…よし、来週分まで足りてるな","建築ギルドの連中、仕事が早え","キャンプの奴ら、ちゃんと食ってるか?"],
+  leo: ["この紋様、持って帰りたい…!","素材の宝庫だ…!","(魔獣…出ないよな?な?)"],
+  tierra: ["わあ、きれいな石がいっぱい!","おばあちゃんに話したいなあ","冒険者さんたち、たくましいね"],
+  guard: ["静かだな…","壁の紋様が光ってる","気配はなし。順調だ","すごい遺跡…"],
+  outing: ["いい天気で遠足日和!","祭壇の前で記念に一枚!","お弁当の時間はまだかな"],
+  haoshen: ["先輩、僕がお守りします!","足手まといにはなりません!","メモメモ…勉強になります!"],
+  ninon: ["現場チェック、行きましょう","数量、ぴったり合ってますね"],
+};
+const EXP_KIND_TEXT = {
+  quest:"護衛のお仕事で遺跡島へ⛵", sword:"遺跡島で剣の試し斬り中⚔️",
+  romdo_supply:"遺跡島で物資チェック中📦", romdo_build:"遺跡島で建設確認中🏗️",
+  outing:"みんなで遺跡島へ遠足中🧺", story:"調査隊として遺跡島へ⛵",
+};
+const RUIN_FINDS = ["淡く光る石","古い魔導具の破片","謎の色のキノコ(たぶん食用)","欠けた石板のかけら","剣の柄に合う飾り石"];
+
+/* 季節と天気 */
+const SEASONS = ["春","夏","秋","冬"];
+const SEASON_LEN = 6;
+const WEATHER_EMOJI = { "晴れ":"☀️", "くもり":"☁️", "雨":"🌧️", "雪":"❄️" };
+const SEASON_TINT = {
+  "春":"rgba(255,190,215,0.07)", "夏":"rgba(255,238,140,0.07)",
+  "秋":"rgba(226,140,70,0.10)",  "冬":"rgba(190,214,255,0.13)",
+};
+function seasonOf(day){ return SEASONS[Math.floor((day-1)/SEASON_LEN) % 4]; }
+function seasonDayOf(day){ return ((day-1) % SEASON_LEN) + 1; }
+function rollWeather(season, rng){
+  const r = rng();
+  if (season === "冬"){ if (r < 0.22) return "雪"; if (r < 0.5) return "くもり"; return "晴れ"; }
+  if (season === "春"){ if (r < 0.25) return "雨"; if (r < 0.5) return "くもり"; return "晴れ"; }
+  if (season === "夏"){ if (r < 0.12) return "雨"; if (r < 0.32) return "くもり"; return "晴れ"; }
+  if (r < 0.30) return "雨"; if (r < 0.60) return "くもり"; return "晴れ";
+}
+
+/* ===================== 年中行事カレンダー ===================== */
+const CAL_EVENTS = [
+  { season:"春", day:2, id:"hanami", label:"🌸 お花見の日",
+    gather:[{ from:12, to:13.4, where:"plaza" }],
+    scenes:[{ time:12.3, where:"plaza", cast:["leo","tierra","wayne","romdo"],
+      lines:[["tierra","広場の花、満開だよ!",0],["wayne","お花見弁当、たくさん作ってきたよ",7],
+             ["romdo","春だなあ",14],["leo","花粉が魔導具に…いや、きれいだな",21]],
+      log:"🌸 みんなで広場のお花見をした" }] },
+  { season:"夏", day:3, id:"umi", label:"🌊 海の日", forceWeather:"晴れ",
+    gather:[{ from:15, to:17.6, where:"port" }],
+    scenes:[{ time:15.3, where:"port", cast:["leo","tierra","wayne","romdo"],
+      lines:[["wayne","夏の海だ!飛びこむよー!",0],["tierra","冷たくて気持ちいい!",7],
+             ["romdo","レオ、お前も来い",14],["leo","お、俺は見学で…うわっ!?",21]],
+      log:"🌊 海の日!みんなで港から海に飛びこんだ(レオは落とされた)" }] },
+  { season:"秋", day:3, id:"ichi", label:"🍇 収穫市", mobBoost:true,
+    scenes:[{ time:10.5, where:"shop", cast:["tierra"],
+      lines:[["tierra","収穫市の日は、お店も大にぎわい!",0]],
+      log:"🍇 収穫市の日。露店と冒険者で島がにぎわっている" }] },
+  { season:"冬", day:2, id:"nabe", label:"🍲 鍋の夜",
+    kanpaiLog:"🍻 湯気の向こうで乾杯!冬の鍋は最高だ",
+    scenes:[{ time:19.4, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+      lines:[["wayne","今夜は特製・冬の大鍋だよ!",0],["romdo","この肉は…聞かねえでおくか",7],
+             ["tierra","あったまるね〜",14],["leo","締めの雑炊は俺が仕切る",21]],
+      log:"🍲 鍋の夜。大鍋を囲んで、締めの雑炊まで完走した" }] },
+];
+const DEFAULT_BIRTHDAYS = { leo:{s:"春",d:4}, tierra:{s:"夏",d:5}, wayne:{s:"秋",d:2}, romdo:{s:"冬",d:4} };
+const BIRTHDAY_WISH = {
+  wayne:"特製ケーキ、焼いてきたよ!{name}、おめでとう!",
+  romdo:"おう、{name}。また一つ大人になったな",
+  tierra:"{name}、お誕生日おめでとう!!",
+  leo:"お、おめでとう。プレゼントは新作魔導具でいいか?",
+};
+const BIRTHDAY_REPLY = {
+  leo:"祝われるの、慣れないな…でも、嬉しい",
+  tierra:"えへへ、みんなありがとう!",
+  wayne:"ありがとう!今日は俺の好きな料理づくしだよ",
+  romdo:"…悪くねえ夜だ。ありがとよ",
+};
+
+/* ===================== 小さなヘルパ ===================== */
+function pk2(a, b){ return [a, b].sort().join("|"); }
+function pickOf(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffleArr(arr){
+  for (let i = arr.length-1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function combosOf(arr, k){
+  const res = [];
+  (function rec(start, cur){
+    if (cur.length === k){ res.push(cur.slice()); return; }
+    for (let i = start; i < arr.length; i++){ cur.push(arr[i]); rec(i+1, cur); cur.pop(); }
+  })(0, []);
+  return res;
+}
+function pointIn(loc, pad){
+  const p = pad || 20;
+  return { x: loc.x + p + Math.random()*(loc.w - p*2), y: loc.y + p + Math.random()*(loc.h - p*2) };
+}
+function insideIndoor(x, y){
+  for (const k in LOCS){
+    const L = LOCS[k];
+    if (L.indoor && x >= L.x && x <= L.x+L.w && y >= L.y && y <= L.y+L.h) return true;
+  }
+  return false;
+}
+function whereIsXY(x, y){
+  for (const k in LOCS){
+    const L = LOCS[k];
+    if (x >= L.x && x <= L.x+L.w && y >= L.y && y <= L.y+L.h) return k;
+  }
+  return "plaza";
+}
+
+/* =========================================================
+   ゲームエンジン(純JS・Reactから独立)
+   hooks: { log(entry), digest(entry), relChange(rels), storyChange(story),
+            tick(snapshot), getSelected(), reduceMotion,
+            canAI(), generateTalk(ctx) -> Promise<lines> }
+   ========================================================= */
+function createEngine(canvas, hooks){
+  const ctx = canvas.getContext("2d");
+  const reduceMotion = !!hooks.reduceMotion;
+  const MIN_PER_SEC = 3;
+
+  const chars = CHARS_DEF.map(function(def){
+    const hp = pointIn(LOCS[def.home]);
+    return Object.assign({}, def, {
+      x:hp.x, y:hp.y, tx:hp.x, ty:hp.y,
+      st:"idle", locKey:def.home, locKeyTarget:null,
+      away:false,
+      action:"のんびりしている", bubble:null, lastWords:"…",
+      soloCd:0, talkCd:0, idleTimer:0,
+      forced:null, forcedUntil:null, deliver:false, deliverAt:null, deliverLines:null,
+    });
+  });
+  function byId(id){ return chars.find(function(c){ return c.id === id; }); }
+
+  const state = {
+    day:1, min:6*60, speed:1, paused:false,
+    season:"春", weather:"晴れ", festival:false,
+    kanpaiDone:false, digestDone:false,
+    specialToday:null, visitsDone:[],
+    eventDone:{}, eventToday:{},
+    talk:null, particles:[], mobs:[],
+    rels:{},
+    dayNotes:[], dayPairCounts:{}, dayVisitors:0, dayKanpai:"",
+    fireworkAt:0,
+    aiCd:0,
+    story:{ activeId:null, chapter:0, done:[], moods:{} },
+    scenes:[],          // 今日の演出シーン(ストーリー章+暦イベント+誕生日)
+    calEvent:null, birthdayToday:[], kanpaiLogOverride:"",
+    birthdays: JSON.parse(JSON.stringify(DEFAULT_BIRTHDAYS)),
+    exp:null,           // 遠征 {members, kind, departH, returnH, phase, found, party, wpIdx}
+    view:"island",      // "island" | "ruins"
+  };
+  const lineQueue = [];
+
+  /* ---- ログと絵日記 ---- */
+  function stampStr(){
+    const h = Math.floor(state.min/60)%24, m = Math.floor(state.min%60);
+    return state.day + "日目 " + String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0");
+  }
+  function addLog(text){ hooks.log({ t: stampStr(), text: text }); }
+  function addNote(text){ state.dayNotes.push(text); addLog(text); }
+
+  function absMin(){ return (state.day-1)*1440 + state.min; }
+  function hourNow(){ return (state.min/60) % 24; }
+  function phaseName(h){
+    if (h < 6) return "深夜";
+    if (h < 10) return "朝";
+    if (h < 16) return "昼";
+    if (h < 19) return "夕方";
+    return "夜";
+  }
+  function dinnerSpot(){ return state.festival ? "plaza" : "common"; }
+  function resolveWhere(w){ return w === "dinner" ? dinnerSpot() : w; }
+  function rainy(){ return state.weather === "雨" || state.weather === "雪"; }
+
+  /* ---- ストーリー ---- */
+  function emitStory(){
+    hooks.storyChange({ activeId: state.story.activeId, chapter: state.story.chapter, done: state.story.done.slice() });
+  }
+  function applyChapterMorning(){
+    const arc = arcById(state.story.activeId);
+    if (!arc) return;
+    const ch = arc.chapters[state.story.chapter];
+    if (!ch) return;
+    if (ch.morning) addNote(ch.morning);
+    state.story.moods = ch.moods || {};
+    (ch.scenes || []).forEach(function(s){
+      state.scenes.push({ time:s.time, where:s.where, cast:s.cast.slice(), lines:s.lines, log:s.log, stage:0 });
+    });
+    if (ch.expedition){
+      state.specialToday = null;
+      startExpedition("story", 9, 21.3, ["wayne"]);
+    }
+    emitStory();
+  }
+  function finishArc(){
+    const arc = arcById(state.story.activeId);
+    if (!arc) return;
+    if (state.story.done.indexOf(arc.id) < 0) state.story.done.push(arc.id);
+    if (arc.completeLog) addNote(arc.completeLog);
+    (arc.relBonus || []).forEach(function(b){
+      const key = pk2(b[0], b[1]);
+      state.rels[key] = (state.rels[key] || 0) + b[2];
+    });
+    hooks.relChange(state.rels);
+    state.story.activeId = null;
+    state.story.chapter = 0;
+    state.story.moods = {};
+    emitStory();
+  }
+  function updateScenes(){
+    const h = hourNow();
+    state.scenes.forEach(function(s){
+      if (s.stage === 2) return;
+      const where = resolveWhere(s.where);
+      if (!LOCS[where]) { s.stage = 2; return; }
+      if (s.stage === 0 && h >= s.time){
+        s.stage = 1;
+        s.cast.forEach(function(id){
+          const c = byId(id);
+          if (!c || c.away) return;
+          c.forced = where;
+          c.forcedUntil = absMin() + 55;
+        });
+      }
+      if (s.stage === 1){
+        const present = s.cast.filter(function(id){
+          const c = byId(id);
+          return c && !c.away && c.locKey === where && c.st !== "move";
+        });
+        const needed = s.cast.filter(function(id){ const c = byId(id); return c && !c.away; });
+        if (present.length >= needed.length || h >= s.time + 0.7){
+          s.stage = 2;
+          (s.lines || []).forEach(function(ln){
+            const c = byId(ln[0]);
+            if (!c || c.away) return;
+            queueLine(c, ln[1], ln[2] || 0);
+          });
+          if (s.log) addNote(s.log);
+          if (s.sfx && hooks.sfx) hooks.sfx(s.sfx);
+        }
+      }
+    });
+  }
+
+  /* ---- 遠征 ---- */
+  const EXP_OFFS = [[0,0],[-32,16],[32,16],[-58,30],[58,30],[-84,44],[84,44]];
+  function ruinLinesFor(id, kind){
+    if (kind === "outing") return RUIN_LINES.outing.concat(RUIN_LINES[id] || []);
+    if (id === "wayne" && kind === "sword") return RUIN_LINES.wayne_sword;
+    return RUIN_LINES[id] || RUIN_LINES.guard;
+  }
+  function startExpedition(kind, departH, returnH, members){
+    members = (members && members.length ? members : ["wayne"]).filter(function(id, i, a){ return a.indexOf(id) === i; });
+    const party = members.map(function(id, i){
+      const d = CHARS_DEF.find(function(c){ return c.id === id; });
+      return { def:{ name:d.name, hair:d.hair, skin:d.skin, outfit:d.outfit, id:d.id },
+               x:RUIN_WAYPOINTS[0].x + EXP_OFFS[i][0], y:RUIN_WAYPOINTS[0].y + EXP_OFFS[i][1],
+               lines: ruinLinesFor(id, kind), bubble:null, bubbleCd:0 };
+    });
+    function pushMob(def, lines){
+      const i = party.length;
+      party.push({ def:{ name:def.name, hair:def.hair, skin:"#F5DCC0", outfit:"#8F8577" },
+                   x:RUIN_WAYPOINTS[0].x + EXP_OFFS[i % EXP_OFFS.length][0],
+                   y:RUIN_WAYPOINTS[0].y + EXP_OFFS[i % EXP_OFFS.length][1],
+                   lines: lines, bubble:null, bubbleCd:0 });
+    }
+    if (kind === "quest" || kind === "story"){
+      if (Math.random() < 0.4) pushMob(NAMED_MOBS[0], RUIN_LINES.haoshen);
+      shuffleArr(MOB_DEFS.slice()).slice(0, 2).forEach(function(g){ pushMob(g, RUIN_LINES.guard); });
+    }
+    if ((kind === "romdo_supply" || kind === "romdo_build") && Math.random() < 0.5){
+      pushMob(NAMED_MOBS[1], RUIN_LINES.ninon);
+    }
+    state.exp = { members:members, kind:kind, departH:departH, returnH:returnH,
+                  phase:"scheduled", found:null, wpIdx:0, party:party };
+  }
+  function expDepartLog(exp){
+    const names = exp.members.map(function(id){ return byId(id).name; });
+    const extra = exp.members.length > 1 ? "。" + names.slice(1).join("と") + "も同行" : "";
+    if (exp.kind === "story") return "⛵ 調査隊が遺跡島へ出発。ウェインも同行している。帰りは夜になりそうだ";
+    if (exp.kind === "quest") return "⛵ ウェインは護衛依頼で遺跡島へ。夕方には戻る予定" + extra;
+    if (exp.kind === "sword") return "⚔️ ウェインは買ったばかりの剣の試し斬りに遺跡島へ(趣味)" + extra;
+    if (exp.kind === "romdo_supply") return "📦 ロムドは冒険者キャンプの物資供給の確認で遺跡島へ" + extra;
+    if (exp.kind === "romdo_build") return "🏗️ ロムドは新しい詰所の建設確認で遺跡島へ(建築ギルドと調整)" + extra;
+    if (exp.kind === "outing") return "🧺 今日はみんなで遺跡島へ遠足!島はお留守番モード";
+    return "⛵ 遠征隊が遺跡島へ出発した";
+  }
+  function expDeliverLines(exp){
+    if (exp.kind === "story") return [
+      ["wayne","ただいま!…って、みんな起きて待っててくれたの?"],
+      ["tierra","おかえりなさい!!"],
+      ["romdo","おう、無事で何よりだ"],
+      ["leo","おかえり…!で、何があったんだ!?"],
+    ];
+    if (exp.kind === "sword") return [
+      ["wayne","ただいま!新しい剣、最高の振り心地だったよ"],
+      ["leo","素材と重心バランスを教えろ!今すぐ!"],
+      ["romdo","相変わらず物騒な趣味してんな…"],
+      ["tierra","おかえり!けがはない?"],
+    ];
+    if (exp.kind === "romdo_supply") return [
+      ["romdo","ただいま。キャンプの物資、来週分まで確認済みだ"],
+      ["wayne","お疲れさま。はい、あつあつのまかない"],
+      ["tierra","ロムドおかえり!"],
+      ["leo","キャンプの魔導ランプ、調子どうだった?"],
+    ];
+    if (exp.kind === "romdo_build") return [
+      ["romdo","新しい詰所、来月には建つぞ"],
+      ["leo","魔導配線の設計は俺に任せろ"],
+      ["wayne","完成したら、みんなで見学に行こうよ"],
+      ["tierra","楽しみだね!"],
+    ];
+    if (exp.kind === "outing") return [
+      ["tierra","今日、楽しかったね〜!"],
+      ["wayne","お弁当も完食だよ"],
+      ["leo","祭壇のルーンの拓本、大収穫だった…!"],
+      ["romdo","全員はぐれず帰宅。上出来だ"],
+    ];
+    return [
+      ["wayne","ただいま!遺跡島のお土産だよ"],
+      ["leo","!!見せて見せて…じゃなくて、見せろ!"],
+      ["tierra","わあ、きれい…!"],
+      ["romdo","土産話も聞かせろよ"],
+    ];
+  }
+  function expReturnLog(exp){
+    const leader = byId(exp.members[0]);
+    if (exp.kind === "story") return "⚓ 夜、調査隊が帰ってきた。魔龍の姿はなく、遺跡の奥で見つかったのは古い巣の跡だけだったという";
+    if (exp.kind === "sword") return "⚓ ウェインが上機嫌で帰ってきた。剣の切れ味は上々らしい。お土産は「" + exp.found + "」";
+    if (exp.kind === "romdo_supply" || exp.kind === "romdo_build") return "⚓ ロムドが仕事を済ませて帰ってきた。お土産は「" + exp.found + "」";
+    if (exp.kind === "outing") return "⚓ 遠足組が帰ってきた。今日いちばんの見つけものは「" + exp.found + "」";
+    return "⚓ " + leader.name + "が遺跡島から戻った。お土産は「" + exp.found + "」";
+  }
+  function updateExpedition(dtMin){
+    const exp = state.exp;
+    if (!exp) return;
+    const h = hourNow();
+    if (exp.phase === "scheduled" && h >= exp.departH){
+      exp.phase = "away";
+      exp.members.forEach(function(id){
+        const c = byId(id);
+        c.away = true; c.bubble = null; c.st = "idle";
+      });
+      addNote(expDepartLog(exp));
+    }
+    if (exp.phase === "away"){
+      const leader = exp.party[0];
+      const wp = RUIN_WAYPOINTS[exp.wpIdx];
+      const sp = 14 * dtMin;
+      const dx = wp.x - leader.x, dy = wp.y - leader.y;
+      const d = Math.hypot(dx, dy);
+      if (d <= sp || d < 2){ exp.wpIdx = (exp.wpIdx + 1) % RUIN_WAYPOINTS.length; }
+      else { leader.x += dx/d*sp; leader.y += dy/d*sp; }
+      exp.party.forEach(function(u, i){
+        if (i === 0) return;
+        const off = EXP_OFFS[i % EXP_OFFS.length];
+        const tx = leader.x + off[0], ty = leader.y + off[1];
+        const ddx = tx - u.x, ddy = ty - u.y;
+        const dd = Math.hypot(ddx, ddy);
+        if (dd > 2){ u.x += ddx/dd*Math.min(sp*1.15, dd); u.y += ddy/dd*Math.min(sp*1.15, dd); }
+      });
+      exp.party.forEach(function(u){
+        if (u.bubbleCd < absMin() && Math.random() < 0.018*dtMin){
+          u.bubble = { text: pickOf(u.lines), until: absMin() + 6 };
+          u.bubbleCd = absMin() + 55;
+        }
+        if (u.bubble && absMin() > u.bubble.until) u.bubble = null;
+      });
+      if (!exp.found && h >= exp.departH + 2 && Math.random() < 0.01*dtMin){
+        exp.found = pickOf(RUIN_FINDS);
+        addLog("✨ 遠征隊が「" + exp.found + "」を見つけたらしい");
+      }
+      if (h >= exp.returnH){
+        exp.phase = "returned";
+        if (!exp.found) exp.found = pickOf(RUIN_FINDS);
+        exp.members.forEach(function(id, i){
+          const c = byId(id);
+          c.away = false;
+          c.x = LOCS.port.x + 90 + i*26; c.y = 600;
+          c.st = "idle"; c.idleTimer = 0;
+          c.forced = dinnerSpot();
+          c.forcedUntil = absMin() + 90;
+        });
+        const leaderC = byId(exp.members[0]);
+        leaderC.deliver = true;
+        leaderC.deliverAt = dinnerSpot();
+        leaderC.deliverLines = expDeliverLines(exp);
+        addNote(expReturnLog(exp));
+        state.view = "island";
+      }
+    }
+  }
+
+  /* ---- 一日のはじまり ---- */
+  function rollDay(){
+    state.kanpaiDone = false;
+    state.digestDone = false;
+    state.visitsDone = [];
+    state.specialToday = null;
+    state.eventDone = {};
+    state.eventToday = {};
+    state.dayNotes = [];
+    state.dayPairCounts = {};
+    state.dayVisitors = 0;
+    state.dayKanpai = "";
+    state.exp = null;
+    state.view = "island";
+    state.scenes = [];
+    state.kanpaiLogOverride = "";
+    state.story.moods = {};
+    state.season = seasonOf(state.day);
+    state.festival = seasonDayOf(state.day) === SEASON_LEN;
+    state.weather = state.festival ? "晴れ" : rollWeather(state.season, Math.random);
+    // 暦イベントと誕生日
+    state.calEvent = state.festival ? null : (CAL_EVENTS.find(function(e){
+      return e.season === state.season && e.day === seasonDayOf(state.day);
+    }) || null);
+    if (state.calEvent && state.calEvent.forceWeather) state.weather = state.calEvent.forceWeather;
+    state.birthdayToday = chars.filter(function(c){
+      const b = state.birthdays[c.id];
+      return b && b.s === state.season && b.d === seasonDayOf(state.day);
+    }).map(function(c){ return c.id; });
+    // ストーリー開始の抽選
+    if (!state.story.activeId && !state.festival && state.day >= 5 && Math.random() < 0.2){
+      const candidates = STORY_ARCS.filter(function(a){ return state.story.done.indexOf(a.id) < 0; });
+      if (candidates.length){
+        state.story.activeId = pickOf(candidates).id;
+        state.story.chapter = 0;
+        emitStory();
+      }
+    }
+    const storyExpToday = (function(){
+      const arc = arcById(state.story.activeId);
+      return arc && arc.chapters[state.story.chapter] && arc.chapters[state.story.chapter].expedition;
+    })();
+    const quietDay = !state.festival && !storyExpToday && !state.calEvent && !state.birthdayToday.length;
+    if (quietDay){
+      for (const nsp of SCENARIO.special.nightSpecials){
+        if (Math.random() < (nsp.chance == null ? 0 : nsp.chance)){ state.specialToday = nsp; break; }
+      }
+      // 遠征のバリエーション(特別デー・進行中のストーリーとは重ならない)
+      if (!state.specialToday && !state.story.activeId && state.day >= 4){
+        const companion = function(base){
+          if (Math.random() < 0.3) base.push(pickOf(["leo","tierra"]));
+          return base;
+        };
+        const r = Math.random();
+        if (r < 0.06) startExpedition("quest", 9, 19, ["wayne"]);
+        else if (r < 0.11) startExpedition("sword", 10, 17.5, companion(["wayne"]));
+        else if (r < 0.17) startExpedition(Math.random() < 0.5 ? "romdo_supply" : "romdo_build", 9.5, 18.5, companion(["romdo"]));
+        else if (r < 0.21 && state.weather === "晴れ") startExpedition("outing", 9.5, 18, ["wayne","romdo","leo","tierra"]);
+      }
+    }
+    SCENARIO.events.forEach(function(ev){
+      if (!ev || !ev.id) return;
+      state.eventToday[ev.id] = Math.random() < (ev.chance == null ? 1 : ev.chance);
+    });
+  }
+  function setupCalendarDay(){
+    if (state.calEvent){
+      addNote(state.calEvent.label + "。島の暦の特別な日だ");
+      (state.calEvent.scenes || []).forEach(function(s){
+        state.scenes.push({ time:s.time, where:s.where, cast:s.cast.slice(), lines:s.lines, log:s.log, stage:0 });
+      });
+      if (state.calEvent.kanpaiLog) state.kanpaiLogOverride = state.calEvent.kanpaiLog;
+    }
+    state.birthdayToday.forEach(function(bid){
+      const bc = byId(bid);
+      addNote("🎂 今日は" + bc.name + "の誕生日!");
+      const lines = [];
+      let dly = 0;
+      chars.forEach(function(o){
+        if (o.id === bid) return;
+        lines.push([o.id, (BIRTHDAY_WISH[o.id] || "おめでとう!").split("{name}").join(bc.name), dly]);
+        dly += 7;
+      });
+      lines.push([bid, BIRTHDAY_REPLY[bid] || "ありがとう!", dly]);
+      state.scenes.push({ time:19.4, where:"dinner", cast:chars.map(function(c){ return c.id; }),
+        lines:lines, log:"🎂 " + bc.name + "の誕生日会!ささやかだけど、あったかい夜", sfx:"birthday", stage:0 });
+      state.kanpaiLogOverride = "🍻 " + bc.name + "の誕生日を祝って、乾杯!";
+    });
+  }
+  function newDay(){
+    state.day++;
+    if (hooks.dayChange) hooks.dayChange(state.day);
+    // ストーリーの章を進める
+    if (state.story.activeId){
+      state.story.chapter++;
+      const arc = arcById(state.story.activeId);
+      if (arc && state.story.chapter >= arc.chapters.length){
+        finishArc();
+      }
+    }
+    rollDay();
+    if (state.story.activeId) applyChapterMorning();
+    setupCalendarDay();
+    if (state.specialToday && state.specialToday.morningLog) addNote(state.specialToday.morningLog);
+    if (state.festival) addNote("🎆 今日は" + state.season + "の祭りの日!夜は広場に集まるらしい");
+    else if (state.weather === "雨") addLog("🌧️ 今日は雨。島がしっとりしている");
+    else if (state.weather === "雪") addLog("❄️ 今日は雪。島がうっすら白い");
+    addLog("☀️ " + state.day + "日目のファルダゴ(" + state.season + ")");
+  }
+
+  /* ---- スケジュール ---- */
+  function desiredLoc(c, h){
+    if (c.forced) return c.forced;
+    const nsp = state.specialToday;
+    const isAbs = nsp && c.id === nsp.absentee && LOCS[nsp.stayAt];
+    if (h < 6 || h >= 22){
+      if (isAbs && h >= 22) return nsp.stayAt;
+      return c.home;
+    }
+    if (h < 8)  return c.home;
+    if (state.calEvent && state.calEvent.gather){
+      for (const g of state.calEvent.gather){
+        if (h >= g.from && h < g.to) return g.where;
+      }
+    }
+    if (h < 12) return c.work;
+    if (h < 13){
+      if (rainy()) return "diner";
+      return (Math.random() < 0.6 ? "diner" : "plaza");
+    }
+    if (h < 17) return c.work;
+    if (h < 19){
+      if (rainy()) return pickOf(["diner","shop","guild","common"]);
+      return pickOf(["plaza","port","shop","diner"]);
+    }
+    if (isAbs) return nsp.stayAt;
+    return dinnerSpot();
+  }
+  function actionText(c){
+    const h = hourNow();
+    const nsp = state.specialToday;
+    if (c.away) return (state.exp && EXP_KIND_TEXT[state.exp.kind]) || "遺跡島へ遠征中⛵";
+    if (c.st === "sleep") return "すやすや眠っている";
+    if (c.st === "talk") return "おしゃべり中";
+    if (c.st === "move") return LOCS[c.locKeyTarget] ? LOCS[c.locKeyTarget].name + "へ向かっている" : "歩いている";
+    if (nsp && c.id === nsp.absentee && c.locKey === nsp.stayAt && h >= 19)
+      return nsp.actionText || (LOCS[nsp.stayAt].name + "にこもっている…");
+    if (c.locKey === c.work && h >= 8 && h < 17) return LOCS[c.work].name + "でお仕事中";
+    if (c.locKey === dinnerSpot() && h >= 19) return state.festival ? "お祭りを満喫中" : "みんなと夜ごはん";
+    if (c.locKey === "plaza") return "広場でひとやすみ";
+    if (c.locKey === "port") return "港で海を眺めている";
+    if (c.locKey === "diner" && h >= 12 && h < 13) return "お昼ごはん";
+    return LOCS[c.locKey] ? LOCS[c.locKey].name + "で過ごしている" : "ぶらぶらしている";
+  }
+  function moodText(c){
+    const h = hourNow();
+    const nsp = state.specialToday;
+    if (c.away) return "遠征に集中している";
+    if (state.story.moods[c.id]) return state.story.moods[c.id];
+    if (c.st === "sleep") return "すやすや…";
+    if (nsp && c.id === nsp.absentee) return nsp.moodText || "何かに夢中(周りが見えていない)";
+    if (state.festival && h >= 19) return "お祭り気分ではしゃいでいる";
+    if (h >= 19 && c.locKey === dinnerSpot()) return "おなかも心も満たされている";
+    if (c.locKey === c.work && h >= 8 && h < 17) return c.id === "romdo" ? "仕事モード" : "はりきり中";
+    if (rainy()) return "雨音を聞きながら、まったり";
+    return "ごきげん";
+  }
+
+  /* ---- 吹き出し ---- */
+  function say(c, text, durMin){
+    c.bubble = { text: text, until: absMin() + (durMin || 6) };
+    c.lastWords = text;
+  }
+  function queueLine(c, text, delayMin){
+    lineQueue.push({ c: c, text: text, at: absMin() + delayMin });
+  }
+  function stepQueue(){
+    for (let i = lineQueue.length-1; i >= 0; i--){
+      if (absMin() >= lineQueue[i].at){
+        say(lineQueue[i].c, lineQueue[i].text, 8);
+        lineQueue.splice(i, 1);
+      }
+    }
+  }
+
+  /* ---- 会話(固定+AI生成) ---- */
+  function pairPool(aId, bId){
+    const key = pk2(aId, bId);
+    const base = SCENARIO.talks.pair[key] || [];
+    const stage = relStage(state.rels[key] || 0);
+    const extra = REL_TALKS[key] || {};
+    let pool = base.slice();
+    if (stage >= 2 && Array.isArray(extra.s2)) pool = pool.concat(extra.s2);
+    if (stage >= 3 && Array.isArray(extra.s3)) pool = pool.concat(extra.s3);
+    return pool;
+  }
+  function pickFixedScript(group){
+    if (group.length >= 4 && SCENARIO.talks.quad.length){
+      return { script: pickOf(SCENARIO.talks.quad), members: group.slice(0, 4) };
+    }
+    if (group.length >= 3){
+      const trios = shuffleArr(combosOf(group, 3));
+      for (const t of trios){
+        const arr = SCENARIO.talks.trio[t.map(function(c){ return c.id; }).sort().join("|")];
+        if (arr && arr.length) return { script: pickOf(arr), members: t };
+      }
+    }
+    const pairs = shuffleArr(combosOf(group, 2));
+    for (const p of pairs){
+      if (Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y) > 78) continue;
+      const pool = pairPool(p[0].id, p[1].id);
+      if (pool.length) return { script: pickOf(pool), members: p };
+    }
+    return null;
+  }
+  function buildTalkContext(members){
+    const relInfo = combosOf(members, 2).map(function(p){
+      const key = pk2(p[0].id, p[1].id);
+      return p[0].name + "と" + p[1].name + ": " + relStageLabel(state.rels[key] || 0);
+    });
+    return {
+      members: members.map(function(c){ return { id:c.id, name:c.name, persona:c.persona, style:AI_STYLE[c.id] || "" }; }),
+      place: LOCS[members[0].locKey] ? LOCS[members[0].locKey].name : "島のどこか",
+      phase: phaseName(hourNow()),
+      season: state.season,
+      weather: state.weather,
+      festival: state.festival,
+      special: state.specialToday ? state.specialToday.label : "",
+      story: (function(){ const a = arcById(state.story.activeId); return a ? a.title + " 第" + (state.story.chapter+1) + "章のさなか" : ""; })(),
+      recent: state.dayNotes.slice(-3),
+      rels: relInfo,
+    };
+  }
+  function tryConversation(){
+    if (state.talk) return;
+    const now = absMin();
+    const free = chars.filter(function(c){ return c.st === "idle" && !c.away && c.talkCd <= now; });
+    if (free.length < 2) return;
+    let group = [];
+    free.forEach(function(seed){
+      const g = free.filter(function(c){ return Math.hypot(c.x-seed.x, c.y-seed.y) <= 85; });
+      if (g.length > group.length) group = g;
+    });
+    if (group.length < 2 || Math.random() < 0.45) return;
+
+    // ✨ AI生成会話(2人・3人・4人すべてで発生)
+    if (hooks.canAI && hooks.canAI() && hooks.generateTalk && now >= state.aiCd && Math.random() < 0.6){
+      state.aiCd = now + 50;
+      const members = group.slice(0, 4);
+      const token = {};
+      state.talk = { members: members, script: null, idx: 0, nextAt: 0, pending: true, token: token,
+                     started: now, startedReal: Date.now(), ai: true };
+      members.forEach(function(c){ c.st = "talk"; });
+      hooks.generateTalk(buildTalkContext(members)).then(function(lines){
+        if (state.talk && state.talk.token === token && state.talk.pending){
+          state.talk.script = lines;
+          state.talk.pending = false;
+          state.talk.nextAt = absMin();
+        }
+      }).catch(function(){
+        if (state.talk && state.talk.token === token && state.talk.pending){
+          const fb = pickFixedScript(members);
+          state.talk.script = fb ? fb.script : [];
+          state.talk.pending = false;
+          state.talk.ai = false;
+          state.talk.nextAt = absMin();
+        }
+      });
+      return;
+    }
+
+    const fixed = pickFixedScript(group);
+    if (!fixed) return;
+    state.talk = { members: fixed.members, script: fixed.script, idx: 0, nextAt: now, pending: false, ai: false };
+    fixed.members.forEach(function(c){ c.st = "talk"; });
+  }
+  function bumpRelations(members){
+    combosOf(members, 2).forEach(function(p){
+      const key = pk2(p[0].id, p[1].id);
+      const before = relStage(state.rels[key] || 0);
+      state.rels[key] = (state.rels[key] || 0) + 1;
+      state.dayPairCounts[key] = (state.dayPairCounts[key] || 0) + 1;
+      const after = relStage(state.rels[key]);
+      if (after > before){
+        const names = key.split("|").map(function(id){ return byId(id).name; }).join("と");
+        if (after === 2) addNote("💛 " + names + "、前よりも気心が知れてきたみたい");
+        if (after === 3) addNote("💛 " + names + "は、もうすっかり相棒だ");
+      }
+    });
+    hooks.relChange(state.rels);
+  }
+  function stepConversation(){
+    const t = state.talk;
+    if (!t) return;
+    if (t.pending){
+      // 待ち時間は「実時間」で判定(再生速度や回線の速さに左右されないように)
+      if (Date.now() - (t.startedReal || 0) > 12000){
+        const fb = pickFixedScript(t.members);
+        t.script = fb ? fb.script : [];
+        t.pending = false;
+        t.ai = false;
+        t.nextAt = absMin();
+      }
+      return;
+    }
+    if (absMin() < t.nextAt) return;
+    if (t.idx >= t.script.length){
+      t.members.forEach(function(c){ c.st = "idle"; c.talkCd = absMin() + 90; });
+      if (t.script.length) bumpRelations(t.members);
+      if (t.spoken && t.spoken.length && hooks.talkLog){
+        const h = Math.floor(state.min/60)%24, m = Math.floor(state.min%60);
+        hooks.talkLog({
+          id: "t" + state.day + "-" + Date.now() + "-" + Math.floor(Math.random()*1000),
+          day: state.day,
+          time: String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0"),
+          place: LOCS[t.members[0].locKey] ? LOCS[t.members[0].locKey].name : "島のどこか",
+          ai: !!t.ai,
+          lines: t.spoken.slice(),
+        });
+      }
+      state.talk = null;
+      return;
+    }
+    const line = t.script[t.idx];
+    const speaker = byId(line[0]);
+    if (speaker && t.members.indexOf(speaker) >= 0){
+      say(speaker, line[1], 7);
+      (t.spoken = t.spoken || []).push([speaker.id, speaker.name, line[1]]);
+    }
+    t.idx++;
+    t.nextAt = absMin() + 7;
+  }
+
+  /* ---- 夜のイベント ---- */
+  function checkEvents(){
+    const h = hourNow();
+    const nsp = state.specialToday;
+    const spot = dinnerSpot();
+
+    if (!state.kanpaiDone && h >= 19 && h < 21){
+      const gathered = chars.filter(function(c){ return !c.away && c.locKey === spot && c.st !== "move"; });
+      const expected = chars.filter(function(c){
+        if (c.away) return false;
+        if (nsp && c.id === nsp.absentee){
+          const a = byId(nsp.absentee);
+          if (a && a.locKey !== spot) return false;
+        }
+        return true;
+      }).length;
+      if (expected >= 2 && gathered.length >= expected){
+        state.kanpaiDone = true;
+        gathered.forEach(function(c){ say(c, SCENARIO.special.kanpai.say, 8); });
+        const L = LOCS[spot];
+        spawnBurst(L.x + L.w/2, L.y + L.h/2, "#E4B54C");
+        if (hooks.sfx) hooks.sfx("kanpai");
+        if (state.kanpaiLogOverride){
+          state.dayKanpai = state.kanpaiLogOverride;
+          addLog(state.kanpaiLogOverride);
+        } else if (state.festival){
+          state.dayKanpai = "🎆 祭りの夜、広場でにぎやかに乾杯した";
+          addNote("🎆 祭りの夜、広場で乾杯!");
+        } else if (gathered.length === 4){
+          state.dayKanpai = "夜はみんなで乾杯🍻";
+          addLog(SCENARIO.special.kanpai.logAll);
+        } else {
+          state.dayKanpai = "今日は" + gathered.length + "人で乾杯。全員そろう日が待ち遠しい";
+          addLog((nsp && nsp.kanpaiLog) || SCENARIO.special.kanpai.logSome);
+        }
+      }
+    }
+
+    runScenarioEvents(h);
+    updateScenes();
+
+    if (nsp && LOCS[nsp.stayAt]){
+      nsp.visits.forEach(function(visit, i){
+        if (state.visitsDone[i]) return;
+        if (h < (visit.time == null ? 20.5 : visit.time)) return;
+        state.visitsDone[i] = true;
+        const v = byId(visit.visitor);
+        if (!v || v.id === nsp.absentee || v.away) return;
+        v.forced = nsp.stayAt;
+        v.deliver = true;
+        v.deliverAt = nsp.stayAt;
+        v.deliverLines = visit.lines || [];
+        if (visit.log) addNote(visit.log);
+      });
+    }
+
+    if (state.festival && h >= 19.5 && h < 21.5 && absMin() >= state.fireworkAt){
+      state.fireworkAt = absMin() + 18 + Math.random()*14;
+      const fx = 200 + Math.random()*560;
+      const fy = 60 + Math.random()*150;
+      spawnBurst(fx, fy, pickOf(["#FF8A7A","#7AD1FF","#FFE07A","#B9FF9E","#E9A6FF"]));
+      if (hooks.sfx) hooks.sfx("firework");
+    }
+
+    if (!state.digestDone && h >= 21.8){
+      state.digestDone = true;
+      hooks.digest(buildDigest());
+    }
+  }
+  function runScenarioEvents(h){
+    SCENARIO.events.forEach(function(ev){
+      if (!ev || !ev.id || !ev.where || !LOCS[ev.where]) return;
+      if (ev.festivalOnly && !state.festival) return;
+      if (state.eventDone[ev.id]) return;
+      if (!state.eventToday[ev.id]) return;
+      const t = Array.isArray(ev.time) ? ev.time : [0, 24];
+      if (h < t[0] || h >= t[1]) return;
+      if (ev.requireKanpai && !state.kanpaiDone) return;
+      const here = chars.filter(function(c){ return !c.away && c.locKey === ev.where && c.st !== "move"; });
+      if (Array.isArray(ev.need)){
+        if (!ev.need.every(function(id){ return here.some(function(c){ return c.id === id; }); })) return;
+      } else if (ev.needAny){
+        if (here.length < ev.needAny) return;
+      } else {
+        if (here.length === 0) return;
+      }
+      state.eventDone[ev.id] = true;
+      (ev.lines || []).forEach(function(ln){
+        const c = byId(ln[0]);
+        if (!c || c.locKey !== ev.where) return;
+        queueLine(c, ln[1], ln[2] || 0);
+      });
+      if (ev.log) addNote(ev.log);
+    });
+  }
+  function buildDigest(){
+    const lines = [];
+    if (state.festival) lines.push("🎆 " + state.season + "の祭りの夜!広場は屋台と人でいっぱいだった。");
+    if (state.weather === "晴れ") lines.push("今日は雲ひとつない晴れ。" + state.season + "の風が気持ちいい一日。");
+    if (state.weather === "くもり") lines.push("今日はくもり空。おだやかな一日だった。");
+    if (state.weather === "雨") lines.push("今日は雨。みんなどこか屋内でのんびり過ごした。");
+    if (state.weather === "雪") lines.push("今日は雪!島がうっすら白くなった。");
+    if (state.specialToday) lines.push("「" + (state.specialToday.label || "特別な日") + "」だった。");
+    if (state.calEvent) lines.push(state.calEvent.label + "だった。");
+    state.birthdayToday.forEach(function(bid){
+      lines.push("🎂 " + byId(bid).name + "の誕生日をみんなで祝った。");
+    });
+    if (state.exp && state.exp.phase === "returned"){
+      const names = state.exp.members.map(function(id){ return byId(id).name; }).join("と");
+      lines.push("⛵ " + names + "は遺跡島へ。お土産は「" + state.exp.found + "」だった。");
+    }
+    state.dayNotes.forEach(function(n){ if (lines.indexOf(n) < 0) lines.push(n); });
+    let topKey = null, topN = 0;
+    for (const k in state.dayPairCounts){
+      if (state.dayPairCounts[k] > topN){ topN = state.dayPairCounts[k]; topKey = k; }
+    }
+    if (topKey){
+      const names = topKey.split("|").map(function(id){ return byId(id).name; }).join("と");
+      lines.push("今日いちばんおしゃべりしていたのは、" + names + "。");
+    }
+    if (state.dayVisitors > 0) lines.push("島に立ち寄った冒険者: " + state.dayVisitors + "組。");
+    if (state.dayKanpai) lines.push(state.dayKanpai);
+    const arc = arcById(state.story.activeId);
+    return {
+      id: "d" + state.day + "-" + Date.now() + "-" + Math.floor(Math.random()*1000),
+      day: state.day, season: state.season,
+      weather: state.weather, festival: state.festival,
+      story: arc ? (arc.title + " 第" + (state.story.chapter+1) + "章") : "",
+      lines: lines.slice(0, 8),
+    };
+  }
+
+  /* ---- 来客(モブ冒険者) ---- */
+  function spawnMob(dest, stayMin, def){
+    def = def || pickOf(MOB_DEFS);
+    const start = { x: LOCS.port.x + 40 + Math.random()*150, y: 620 + Math.random()*30 };
+    const p = pointIn(LOCS[dest]);
+    state.mobs.push({
+      def: def, x: start.x, y: start.y, tx: p.x, ty: p.y,
+      st: "move", dest: dest, until: 0, stay: stayMin,
+      bubble: null, bubbleCd: 0, greeted: false,
+    });
+    state.dayVisitors++;
+  }
+  function pickVisitor(){
+    // 25%で島の顔なじみ(同名がいなければ)
+    if (Math.random() < 0.25){
+      const cands = NAMED_MOBS.filter(function(n){
+        return !state.mobs.some(function(m){ return m.def.name === n.name; });
+      });
+      if (cands.length) return pickOf(cands);
+    }
+    return pickOf(MOB_DEFS);
+  }
+  function updateMobs(dtMin){
+    const h = hourNow();
+    const boost = state.calEvent && state.calEvent.mobBoost;
+    const mobCap = boost ? 5 : 3;
+    if (h >= 9 && h < 18 && state.mobs.length < mobCap){
+      const chance = (rainy() ? 0.002 : 0.006) * (boost ? 3 : 1) * dtMin;
+      if (Math.random() < chance){
+        const def = pickVisitor();
+        let dest;
+        if (def.prefer) dest = pickOf(def.prefer);
+        else if (boost) dest = pickOf(["shop","plaza","shop","plaza","diner"]);
+        else dest = rainy() ? "diner" : pickOf(["diner","diner","shop","guild","bureau","plaza"]);
+        spawnMob(dest, 60 + Math.random()*60, def);
+        if (Math.random() < 0.5) addLog("⚓ " + def.name + "が島に立ち寄った");
+      }
+    }
+    if (state.festival && h >= 18.4 && h < 19 && state.mobs.length < 6){
+      if (Math.random() < 0.05 * dtMin) spawnMob("plaza", 180);
+    }
+    for (let i = state.mobs.length-1; i >= 0; i--){
+      const m = state.mobs[i];
+      const sp = 24 * dtMin;
+      const dx = m.tx - m.x, dy = m.ty - m.y;
+      const d = Math.hypot(dx, dy);
+      if (m.st === "move"){
+        if (d <= sp || d < 2){
+          m.x = m.tx; m.y = m.ty;
+          m.st = "stay";
+          m.until = absMin() + m.stay;
+          // 顔なじみは、その場にいるキャラへ挨拶
+          if (m.def.greet && !m.greeted){
+            for (const cid in m.def.greet){
+              const c = byId(cid);
+              const g = m.def.greet[cid];
+              if (c && !c.away && c.locKey === m.dest){
+                m.greeted = true;
+                m.bubble = { text: g.mob, until: absMin() + 7 };
+                m.bubbleCd = absMin() + 50;
+                queueLine(c, g.reply, 7);
+                if (g.log && Math.random() < 0.7) addLog("🤝 " + g.log);
+                break;
+              }
+            }
+          }
+        } else { m.x += dx/d*sp; m.y += dy/d*sp; }
+      } else if (m.st === "stay"){
+        if (m.bubbleCd < absMin() && Math.random() < 0.02*dtMin + 0.004){
+          m.bubble = { text: pickOf(m.def.lines), until: absMin() + 6 };
+          m.bubbleCd = absMin() + 60;
+        }
+        if (absMin() >= m.until || (!state.festival && hourNow() >= 21)){
+          m.st = "leave";
+          m.tx = LOCS.port.x + 60 + Math.random()*120; m.ty = 630;
+        }
+      } else if (m.st === "leave"){
+        if (d <= sp || d < 2){ state.mobs.splice(i, 1); continue; }
+        m.x += dx/d*sp; m.y += dy/d*sp;
+      }
+      if (m.bubble && absMin() > m.bubble.until) m.bubble = null;
+    }
+  }
+
+  /* ---- キャラの更新 ---- */
+  function moveToward(c, tx, ty, dtMin){
+    const sp = 26 * dtMin;
+    const dx = tx - c.x, dy = ty - c.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= sp || d < 2){ c.x = tx; c.y = ty; return true; }
+    c.x += dx/d*sp; c.y += dy/d*sp;
+    return false;
+  }
+  function updateChar(c, dtMin){
+    if (c.away) return;
+    const h = hourNow();
+    const sleepTime = (h < 6 || h >= 23);
+    if (sleepTime && c.st !== "talk"){
+      const homeL = LOCS[c.home];
+      const bed = homeL.bed || { x: homeL.x + homeL.w/2, y: homeL.y + homeL.h/2 };
+      if (Math.hypot(c.x-bed.x, c.y-bed.y) > 8){
+        moveToward(c, bed.x, bed.y, dtMin);
+        c.st = "move"; c.locKeyTarget = c.home;
+        c.locKey = whereIsXY(c.x, c.y);
+        return;
+      }
+      c.st = "sleep"; c.locKey = c.home; c.bubble = null;
+      return;
+    }
+    if (c.st === "sleep") c.st = "idle";
+    if (c.st === "talk") return;
+
+    if (c.st === "idle"){
+      c.idleTimer -= dtMin;
+      if (c.idleTimer <= 0){
+        const want = desiredLoc(c, h);
+        if (want !== c.locKey){
+          const p = pointIn(LOCS[want]);
+          c.tx = p.x; c.ty = p.y; c.st = "move"; c.locKeyTarget = want;
+        } else {
+          if (Math.random() < 0.5){
+            const p = pointIn(LOCS[c.locKey]);
+            c.tx = p.x; c.ty = p.y; c.st = "move"; c.locKeyTarget = c.locKey;
+          }
+          c.idleTimer = 14 + Math.random()*20;
+        }
+        if (c.soloCd < absMin() && Math.random() < 0.5){
+          const nsp = state.specialToday;
+          const pool = (nsp && c.id === nsp.absentee && c.locKey === nsp.stayAt && h >= 19 && nsp.soloLines.length) ? nsp.soloLines
+                     : (c.locKey === c.work && h >= 8 && h < 17) ? SCENARIO.charLines[c.id].work
+                     : (c.locKey === dinnerSpot() && h >= 19) ? SCENARIO.charLines[c.id].dinner
+                     : SCENARIO.charLines[c.id].idle;
+          if (pool.length){
+            say(c, pickOf(pool), 6);
+            c.soloCd = absMin() + 35 + Math.random()*40;
+          }
+        }
+      }
+    }
+    if (c.st === "move"){
+      const arrived = moveToward(c, c.tx, c.ty, dtMin);
+      c.locKey = whereIsXY(c.x, c.y);
+      if (arrived){
+        c.st = "idle";
+        c.locKey = c.locKeyTarget || whereIsXY(c.x, c.y);
+        c.idleTimer = 10 + Math.random()*18;
+        if (c.deliver && c.deliverAt && c.locKey === c.deliverAt){
+          c.deliver = false;
+          const dl = c.deliverLines || [];
+          c.deliverLines = null; c.deliverAt = null;
+          dl.forEach(function(ln, i){
+            const sp = byId(ln[0]);
+            if (!sp || sp.away) return;
+            if (i === 0) say(sp, ln[1], 8);
+            else queueLine(sp, ln[1], 9*i);
+          });
+          c.idleTimer = 30;
+          c.forcedUntil = absMin() + 35;
+        }
+      }
+    }
+    if (c.forced && c.forcedUntil && absMin() > c.forcedUntil){
+      c.forced = null; c.forcedUntil = null;
+    }
+  }
+
+  /* ---- パーティクル ---- */
+  function spawnBurst(x, y, col){
+    if (reduceMotion) return;
+    for (let i = 0; i < 26; i++){
+      state.particles.push({
+        x:x, y:y,
+        vx:(Math.random()-0.5)*3.4, vy:-Math.random()*3.4-0.4,
+        life:1, col: Math.random() < 0.4 ? "#FFF3D0" : col,
+      });
+    }
+  }
+
+  /* ---- 描画(共通) ---- */
+  function rr(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+  function label(text, x, y, dark){
+    ctx.font = "700 15px 'Zen Maru Gothic', sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = dark ? "rgba(30,38,32,.8)" : "rgba(253,246,230,.9)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = dark ? "#D8E2C8" : "#6B5333";
+    ctx.fillText(text, x, y);
+  }
+  function palm(x, y){
+    ctx.strokeStyle = "#96703F"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(x, y+22); ctx.quadraticCurveTo(x+4, y, x+8, y-14); ctx.stroke();
+    ctx.fillStyle = state.season === "冬" ? "#5F7A45" : "#6F8A45";
+    for (let a = 0; a < 5; a++){
+      ctx.beginPath();
+      ctx.ellipse(x+8+Math.cos(a*1.25)*15, y-14+Math.sin(a*1.25)*9, 15, 6, a*1.25, 0, 7);
+      ctx.fill();
+    }
+  }
+  let waveT = 0;
+  function drawBody(x, y, def, small, sleeping, outdoor){
+    const s = small ? 0.82 : 1;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = "rgba(90,60,20,.18)";
+    ctx.beginPath(); ctx.ellipse(0, 3, 13, 5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = def.outfit;
+    rr(-9, -22, 18, 22, 7); ctx.fill();
+    ctx.fillStyle = def.skin;
+    ctx.beginPath(); ctx.arc(0, -32, 11.5, 0, 7); ctx.fill();
+    if (def.id === "romdo" && outdoor){
+      ctx.fillStyle = def.wrap;
+      ctx.beginPath(); ctx.arc(0, -34, 11.8, Math.PI*0.95, Math.PI*2.05); ctx.fill();
+      ctx.fillRect(-11.8, -36, 23.6, 6);
+      ctx.fillStyle = "#5C6B49";
+      rr(6, -32, 5, 14, 2); ctx.fill();
+    } else {
+      ctx.fillStyle = def.hair;
+      ctx.beginPath(); ctx.arc(0, -34, 11.8, Math.PI*0.92, Math.PI*2.08); ctx.fill();
+      if (def.id === "leo"){
+        ctx.beginPath();
+        ctx.moveTo(-11,-38); ctx.lineTo(-6,-47); ctx.lineTo(-2,-39);
+        ctx.lineTo(2,-48); ctx.lineTo(6,-39); ctx.lineTo(11,-45); ctx.lineTo(11,-36);
+        ctx.closePath(); ctx.fill();
+      }
+      if (def.id === "tierra"){
+        ctx.beginPath(); ctx.arc(-11, -26, 5.6, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(11, -26, 5.6, 0, 7); ctx.fill();
+        ctx.fillStyle = "#8A5A2B";
+        ctx.fillRect(-12, -28, 3, 3); ctx.fillRect(9, -28, 3, 3);
+      }
+      if (def.id === "wayne"){
+        ctx.fillStyle = "#A9724A";
+        ctx.beginPath(); ctx.arc(0, -40, 6.5, Math.PI, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = "#2A2A2A"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(5,-40); ctx.lineTo(10,-38); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(5,-37); ctx.lineTo(10,-35); ctx.stroke();
+      }
+    }
+    if (sleeping){
+      ctx.strokeStyle = "#5A4632"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-6,-31); ctx.lineTo(-2,-31); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2,-31); ctx.lineTo(6,-31); ctx.stroke();
+    } else {
+      ctx.fillStyle = def.eye || "#5A4632";
+      ctx.beginPath(); ctx.arc(-4.4, -31, 2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(4.4, -31, 2, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function nameTag(text, x, y, dark){
+    ctx.font = "700 11px 'Zen Maru Gothic', sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = dark ? "rgba(30,38,32,.75)" : "rgba(253,246,230,.85)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = dark ? "#E4ECD4" : "#4A3A28";
+    ctx.fillText(text, x, y);
+  }
+  function drawBubbleFor(o){
+    if (!o.bubble) return;
+    if (absMin() > o.bubble.until){ o.bubble = null; return; }
+    const text = o.bubble.text;
+    ctx.font = "700 13px 'Zen Maru Gothic', sans-serif";
+    const maxW = 176;
+    const lines = [];
+    let cur = "";
+    for (const ch of text){
+      if (ctx.measureText(cur + ch).width > maxW){ lines.push(cur); cur = ch; }
+      else cur += ch;
+    }
+    if (cur) lines.push(cur);
+    const bw = Math.min(maxW, Math.max.apply(null, lines.map(function(s){ return ctx.measureText(s).width; }))) + 20;
+    const bh = lines.length*18 + 12;
+    let bx = o.x - bw/2, by = o.y - 52 - bh;
+    bx = Math.max(4, Math.min(W-bw-4, bx));
+    by = Math.max(4, by);
+    ctx.fillStyle = "rgba(255,255,255,.96)";
+    ctx.strokeStyle = "#D8C49A"; ctx.lineWidth = 2;
+    rr(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(o.x-5, by+bh); ctx.lineTo(o.x+5, by+bh); ctx.lineTo(o.x, by+bh+7);
+    ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.fill();
+    ctx.fillStyle = "#3A2E25"; ctx.textAlign = "left";
+    lines.forEach(function(s, i){ ctx.fillText(s, bx+10, by+20+i*18); });
+  }
+
+  /* ---- 描画(ファルダゴ島) ---- */
+  function drawIsland(){
+    ctx.fillStyle = state.weather === "雪" ? "#EFE7D8" : "#EAD8AC";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(201,151,90,.10)";
+    for (let gy = 0; gy < H-90; gy += 34){
+      for (let gx = (gy/34)%2 ? 17 : 0; gx < W; gx += 34){
+        rr(gx+2, gy+2, 30, 30, 8); ctx.fill();
+      }
+    }
+    ctx.fillStyle = "#F0DFAF"; ctx.fillRect(0, 556, W, 40);
+    ctx.fillStyle = state.weather === "雨" ? "#39899C" : "#3E9DB0";
+    ctx.fillRect(0, 590, W, H-590);
+    ctx.fillStyle = "#5FB6C6";
+    const wOff = reduceMotion ? 0 : Math.sin(waveT/900)*8;
+    for (let i = 0; i < 6; i++){
+      rr(40 + i*170 + wOff, 606 + (i%2)*22, 90, 6, 3); ctx.fill();
+    }
+    ctx.fillStyle = "#B98D5A";
+    ctx.fillRect(LOCS.port.x+70, 566, 90, 90);
+    ctx.strokeStyle = "#96703F"; ctx.lineWidth = 2;
+    for (let i = 1; i < 5; i++){
+      ctx.beginPath(); ctx.moveTo(LOCS.port.x+70, 566+i*18); ctx.lineTo(LOCS.port.x+160, 566+i*18); ctx.stroke();
+    }
+    label("港", LOCS.port.x+115, 552);
+    const P = LOCS.plaza;
+    ctx.fillStyle = "#F1E1B8"; rr(P.x, P.y, P.w, P.h, 26); ctx.fill();
+    ctx.strokeStyle = "#D9C08C"; ctx.lineWidth = 3; ctx.stroke();
+    const fx = P.x+P.w/2, fy = P.y+P.h/2;
+    ctx.fillStyle = "#CFC2A2"; ctx.beginPath(); ctx.arc(fx, fy, 34, 0, 7); ctx.fill();
+    ctx.fillStyle = "#6FBECD"; ctx.beginPath(); ctx.arc(fx, fy, 26, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2;
+    const rp = reduceMotion ? 14 : 10 + (waveT/220)%14;
+    ctx.beginPath(); ctx.arc(fx, fy, rp, 0, 7); ctx.stroke();
+    label("広場", fx, P.y+18);
+    if (state.festival){
+      const stalls = [[P.x+30, P.y+30], [P.x+P.w-70, P.y+30], [P.x+30, P.y+P.h-52], [P.x+P.w-70, P.y+P.h-52]];
+      stalls.forEach(function(s, i){
+        ctx.fillStyle = "#B98D5A"; rr(s[0], s[1]+10, 40, 22, 4); ctx.fill();
+        for (let j = 0; j < 4; j++){
+          ctx.fillStyle = (i+j)%2 ? "#C96F4A" : "#FDF6E6";
+          ctx.fillRect(s[0]-2+j*11, s[1], 11, 9);
+        }
+      });
+    }
+    for (const k in LOCS){
+      const L = LOCS[k];
+      if (!L.indoor) continue;
+      ctx.fillStyle = L.floor; rr(L.x, L.y, L.w, L.h, 12); ctx.fill();
+      ctx.strokeStyle = L.wall; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = L.floor; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(L.x+L.w/2-16, L.y+L.h); ctx.lineTo(L.x+L.w/2+16, L.y+L.h); ctx.stroke();
+      for (let i = 0; i < 4; i++){
+        ctx.fillStyle = i%2 ? "#C96F4A" : "#F6E7C8";
+        ctx.fillRect(L.x+L.w/2-24+i*12, L.y+L.h-3, 12, 8);
+      }
+      if (L.bed){
+        ctx.fillStyle = "#FFF7E6"; rr(L.bed.x-14, L.bed.y-10, 28, 22, 5); ctx.fill();
+        ctx.fillStyle = "#D98A6A"; rr(L.bed.x-14, L.bed.y-10, 28, 8, 4); ctx.fill();
+      }
+      label(L.name, L.x + L.w/2, L.y - 8);
+    }
+    const C = LOCS.common;
+    ctx.fillStyle = "#C89B62"; rr(C.x+50, C.y+56, C.w-100, 34, 8); ctx.fill();
+    ctx.strokeStyle = "#A87C45"; ctx.lineWidth = 2; ctx.stroke();
+    palm(292, 214); palm(672, 214); palm(80, 540); palm(880, 540);
+
+    const drawables = [];
+    state.mobs.forEach(function(m){ drawables.push({ y:m.y, kind:"mob", o:m }); });
+    chars.forEach(function(c){ if (!c.away) drawables.push({ y:c.y, kind:"char", o:c }); });
+    drawables.sort(function(a, b){ return a.y - b.y; });
+    const selId = hooks.getSelected();
+    drawables.forEach(function(d){
+      if (d.kind === "mob"){
+        drawBody(d.o.x, d.o.y, { id:"mob", hair:d.o.def.hair, skin:"#F5DCC0", outfit:"#8F8577" }, true, false, true);
+        nameTag(d.o.def.name, d.o.x, d.o.y+14, false);
+      } else {
+        const c = d.o;
+        if (selId === c.id){
+          ctx.strokeStyle = "#C96F4A"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(c.x, c.y+3, 18, 8, 0, 0, 7); ctx.stroke();
+        }
+        drawBody(c.x, c.y, c, false, c.st === "sleep", !insideIndoor(c.x, c.y));
+        if (c.st === "sleep"){
+          ctx.font = "700 12px 'Zen Maru Gothic', sans-serif";
+          ctx.fillStyle = "#7A6A58"; ctx.textAlign = "left";
+          ctx.fillText("z z", c.x+12, c.y-42);
+        }
+        nameTag(c.name, c.x, c.y+16, false);
+      }
+    });
+
+    for (let i = state.particles.length-1; i >= 0; i--){
+      const p = state.particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life -= 0.016;
+      if (p.life <= 0){ state.particles.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.4, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.fillStyle = SEASON_TINT[state.season];
+    ctx.fillRect(0, 0, W, H);
+    if (state.weather === "くもり"){
+      ctx.fillStyle = "rgba(110,120,130,.10)"; ctx.fillRect(0, 0, W, H);
+    }
+    if (state.weather === "雨"){
+      ctx.fillStyle = "rgba(90,110,140,.14)"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(140,175,210,.4)"; ctx.lineWidth = 1.4;
+      const off = reduceMotion ? 0 : (waveT/2) % 40;
+      for (let i = 0; i < 50; i++){
+        const rx = (i*97 + off*3) % W;
+        const ry = ((i*211 + off*14) % (H+40)) - 20;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx-4, ry+14); ctx.stroke();
+      }
+    }
+    if (state.weather === "雪"){
+      ctx.fillStyle = "rgba(220,230,245,.14)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,.85)";
+      const off = reduceMotion ? 0 : (waveT/18) % 200;
+      for (let i = 0; i < 44; i++){
+        const sx = (i*131 + Math.sin((i+waveT/900))*20) % W;
+        const sy = ((i*173 + off*4) % (H+30)) - 15;
+        ctx.beginPath(); ctx.arc((sx+W)%W, sy, 2.2, 0, 7); ctx.fill();
+      }
+    }
+    const h = hourNow();
+    let tint = null;
+    if (h < 5) tint = "rgba(30,42,80,.44)";
+    else if (h < 7) tint = "rgba(255,160,90,.14)";
+    else if (h >= 21) tint = "rgba(30,42,80,.42)";
+    else if (h >= 18) tint = "rgba(255,140,70,.18)";
+    if (tint){
+      ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H);
+      if (h >= 20 || h < 5){
+        ctx.fillStyle = "rgba(255,214,130,.5)";
+        for (const k in LOCS){
+          const L = LOCS[k];
+          if (!L.indoor) continue;
+          ctx.beginPath(); ctx.arc(L.x+L.w/2, L.y+L.h/2, 46, 0, 7); ctx.fill();
+        }
+      }
+      if (state.festival && h >= 18){
+        ctx.fillStyle = "rgba(255,190,110,.35)";
+        for (let i = 0; i < 6; i++){
+          ctx.beginPath();
+          ctx.arc(P.x + 40 + i*(P.w-80)/5, P.y + 8, 20, 0, 7);
+          ctx.fill();
+        }
+      }
+    }
+    state.mobs.forEach(function(m){ drawBubbleFor(m); });
+    chars.slice().sort(function(a, b){ return a.y-b.y; }).forEach(function(c){ if (!c.away) drawBubbleFor(c); });
+  }
+
+  /* ---- 描画(遺跡島) ---- */
+  function drawRuins(){
+    ctx.fillStyle = "#5E6B55";
+    ctx.fillRect(0, 0, W, H);
+    // 苔むした地面のむら
+    ctx.fillStyle = "rgba(70,86,62,.5)";
+    for (let i = 0; i < 30; i++){
+      const gx = (i*167) % W, gy = (i*211) % H;
+      ctx.beginPath(); ctx.ellipse(gx, gy, 40, 18, 0, 0, 7); ctx.fill();
+    }
+    // 石畳の道
+    ctx.fillStyle = "rgba(150,150,140,.35)";
+    for (let i = 0; i < RUIN_WAYPOINTS.length; i++){
+      const a = RUIN_WAYPOINTS[i], b = RUIN_WAYPOINTS[(i+1)%RUIN_WAYPOINTS.length];
+      const steps = 8;
+      for (let s = 0; s < steps; s++){
+        const sx = a.x + (b.x-a.x)*s/steps, sy = a.y + (b.y-a.y)*s/steps;
+        rr(sx-10, sy-6, 20, 12, 4); ctx.fill();
+      }
+    }
+    // 崩れた柱と祭壇
+    const pillars = [[220,300],[420,180],[640,250],[760,440],[300,480]];
+    pillars.forEach(function(p, i){
+      ctx.fillStyle = "#8B9186";
+      rr(p[0]-12, p[1]-60+(i%2)*18, 24, 60-(i%2)*18, 5); ctx.fill();
+      ctx.fillStyle = "#767C72";
+      rr(p[0]-16, p[1]-4, 32, 10, 4); ctx.fill();
+    });
+    // 祭壇(中央上)
+    ctx.fillStyle = "#7D8577";
+    ctx.beginPath(); ctx.arc(520, 200, 42, 0, 7); ctx.fill();
+    const glow = reduceMotion ? 0.35 : 0.25 + 0.15*Math.sin(waveT/500);
+    ctx.fillStyle = "rgba(120,220,210," + glow + ")";
+    ctx.beginPath(); ctx.arc(520, 200, 26, 0, 7); ctx.fill();
+    // 光るルーン
+    ctx.fillStyle = "rgba(140,230,220,.7)";
+    for (let i = 0; i < 12; i++){
+      const rx = (i*263) % W, ry = (i*331) % (H-120) + 60;
+      const rGlow = reduceMotion ? 2 : 1.6 + Math.sin(waveT/400 + i)*0.8;
+      ctx.beginPath(); ctx.arc(rx, ry, Math.max(1, rGlow), 0, 7); ctx.fill();
+    }
+    label("遺跡島・調査ルート", W/2, 30, true);
+    // 遠征隊
+    if (state.exp && state.exp.phase === "away"){
+      const party = state.exp.party.slice().sort(function(a, b){ return a.y - b.y; });
+      party.forEach(function(u){
+        drawBody(u.x, u.y, Object.assign({}, u.def), u.def.id !== "wayne", false, true);
+        nameTag(u.def.name, u.x, u.y+14, true);
+      });
+      party.forEach(function(u){ drawBubbleFor(u); });
+    }
+    // 霧
+    ctx.fillStyle = "rgba(220,230,225,.10)";
+    const drift = reduceMotion ? 0 : (waveT/40) % (W+300);
+    for (let i = 0; i < 5; i++){
+      ctx.beginPath();
+      ctx.ellipse(((i*260 + drift) % (W+300)) - 150, 120 + i*110, 190, 46, 0, 0, 7);
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(24,34,30,.25)";
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function draw(){
+    if (state.view === "ruins" && state.exp && state.exp.phase === "away") drawRuins();
+    else drawIsland();
+  }
+
+  /* ---- メインループ ---- */
+  let last = 0;
+  let uiTimer = 1;
+  function frame(now){
+    if (!last) last = now;
+    const dtSec = Math.min((now - last)/1000, 0.1);
+    last = now;
+    waveT = now;
+    if (!state.paused){
+      const dtMin = dtSec * MIN_PER_SEC * state.speed;
+      const before = Math.floor(state.min);
+      state.min += dtMin;
+      if (state.min >= 1440){ state.min -= 1440; newDay(); }
+      chars.forEach(function(c){ updateChar(c, dtMin); });
+      updateMobs(dtMin);
+      updateExpedition(dtMin);
+      if (Math.floor(state.min) !== before){
+        tryConversation();
+        checkEvents();
+      }
+      stepConversation();
+      stepQueue();
+    }
+    draw();
+    uiTimer += dtSec;
+    if (uiTimer > 0.5){
+      uiTimer = 0;
+      const h = Math.floor(state.min/60), m = Math.floor(state.min%60);
+      const arc = arcById(state.story.activeId);
+      hooks.tick({
+        day: state.day,
+        clock: String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0"),
+        phase: phaseName(hourNow()),
+        season: state.season,
+        seasonDay: seasonDayOf(state.day),
+        weather: state.weather,
+        festival: state.festival,
+        expAway: !!(state.exp && state.exp.phase === "away"),
+        view: state.view,
+        calLabel: state.calEvent ? state.calEvent.label
+          : (state.birthdayToday.length
+              ? "🎂 " + state.birthdayToday.map(function(id){ return byId(id).name; }).join("・") + "の誕生日"
+              : ""),
+        storyChip: arc ? (arc.title + " 第" + (state.story.chapter+1) + "章") : "",
+        chips: chars.map(function(c){
+          return { id: c.id, name: c.name, hair: c.hair, st: c.st === "sleep" ? "😴 おやすみ中" : actionText(c) };
+        }),
+      });
+    }
+  }
+
+  /* ---- 外部インターフェース ---- */
+  function describe(id){
+    const c = byId(id);
+    if (!c) return null;
+    const others = chars.filter(function(o){ return o.id !== id; }).map(function(o){
+      const pts = state.rels[pk2(id, o.id)] || 0;
+      return { id: o.id, name: o.name, hair: o.hair, pts: pts, stage: relStageLabel(pts), pct: Math.min(100, Math.round(pts/7*100)) };
+    });
+    return {
+      id: c.id, name: c.name, meta: c.meta, persona: c.persona,
+      now: actionText(c), mood: moodText(c), last: c.lastWords,
+      rels: others,
+    };
+  }
+  function pick(x, y){
+    if (state.view === "ruins") return null;
+    let hit = null, best = 34;
+    chars.forEach(function(c){
+      if (c.away) return;
+      const d = Math.hypot(c.x-x, c.y-(y+24));
+      if (d < best){ best = d; hit = c.id; }
+    });
+    return hit;
+  }
+
+  rollDay();
+  setupCalendarDay();
+  addLog("☀️ 1日目のファルダゴ(" + state.season + ")。潮の香りと、にぎやかな朝");
+  if (state.festival) addNote("🎆 今日は" + state.season + "の祭りの日!");
+
+  return {
+    frame: frame,
+    pick: pick,
+    describe: describe,
+    setPaused: function(v){ state.paused = v; },
+    setSpeed: function(v){ state.speed = v; },
+    setView: function(v){ state.view = v; },
+    setRels: function(r){ if (r && typeof r === "object") state.rels = r; },
+    setBirthdays: function(b){
+      if (!b || typeof b !== "object") return;
+      for (const id in state.birthdays){
+        if (b[id] && SEASONS.indexOf(b[id].s) >= 0 && b[id].d >= 1 && b[id].d <= SEASON_LEN){
+          state.birthdays[id] = { s: b[id].s, d: b[id].d };
+        }
+      }
+    },
+    getBirthdays: function(){ return JSON.parse(JSON.stringify(state.birthdays)); },
+    getDay: function(){ return state.day; },
+    startFromDay: function(day){
+      const d = Math.max(1, Math.floor(day) || 1);
+      state.day = d;
+      state.min = 6*60;
+      state.talk = null;
+      lineQueue.length = 0;
+      state.particles = [];
+      state.mobs = [];
+      chars.forEach(function(c){
+        const p = pointIn(LOCS[c.home]);
+        c.x = p.x; c.y = p.y; c.tx = p.x; c.ty = p.y;
+        c.st = "idle"; c.locKey = c.home; c.locKeyTarget = null;
+        c.away = false; c.bubble = null; c.lastWords = "…";
+        c.soloCd = 0; c.talkCd = 0; c.idleTimer = 0;
+        c.forced = null; c.forcedUntil = null;
+        c.deliver = false; c.deliverAt = null; c.deliverLines = null;
+      });
+      rollDay();
+      if (state.story.activeId) applyChapterMorning();
+      setupCalendarDay();
+      addLog("☀️ " + state.day + "日目のファルダゴ(" + state.season + ")。今日も島は元気です");
+    },
+    resetAll: function(){
+      state.rels = {};
+      state.story = { activeId:null, chapter:0, done:[], moods:{} };
+      state.birthdays = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAYS));
+      state.exp = null;
+      state.view = "island";
+      emitStory();
+      hooks.relChange(state.rels);
+      this.startFromDay(1);
+    },
+    setStory: function(s){
+      if (!s || typeof s !== "object") return;
+      if (Array.isArray(s.done)) state.story.done = s.done.filter(function(id){ return arcById(id); });
+      if (s.activeId && arcById(s.activeId)){
+        state.story.activeId = s.activeId;
+        state.story.chapter = Math.min(Math.max(0, s.chapter || 0), arcById(s.activeId).chapters.length - 1);
+        applyChapterMorning();
+      }
+      emitStory();
+    },
+    _debug: {
+      startArc: function(id){
+        if (!arcById(id)) return;
+        state.story.activeId = id;
+        state.story.chapter = 0;
+        applyChapterMorning();
+      },
+      startExpedition: function(kind, members){
+        state.specialToday = null;
+        const k = kind || "quest";
+        startExpedition(k, 9, k === "outing" ? 18 : 19, members || ["wayne"]);
+      },
+    },
+    _state: state,
+    _chars: chars,
+  };
+}
+
+function buildTalkPrompt(ctx){
+  const sheets = ctx.members.map(function(m){
+    return "- " + m.name + "(id: " + m.id + "): " + m.persona + " 口調: " + m.style;
+  }).join("\n");
+  const situation = [
+    "場所: " + ctx.place,
+    "時間帯: " + ctx.phase + " / 季節: " + ctx.season + " / 天気: " + ctx.weather + (ctx.festival ? " / 今日は島の祭り!" : ""),
+    ctx.special ? "今日は「" + ctx.special + "」" : "",
+    ctx.story ? "進行中の物語: " + ctx.story : "",
+    ctx.recent.length ? "最近のできごと: " + ctx.recent.join(" / ") : "",
+    ctx.rels.length ? "関係性: " + ctx.rels.join(" / ") : "",
+  ].filter(Boolean).join("\n");
+  const n = ctx.members.length;
+  const names = ctx.members.map(function(m){ return m.name; }).join("、");
+  return [
+    "漫画『ファルダゴ乾杯日和』のキャラクターたちの、短い日常会話を1つ書いてください。",
+    "", "【この場にいる" + n + "人】", sheets,
+    "", "【いまの状況】", situation,
+    "", "【ルール】",
+    "・" + (n + 1) + "〜" + (n + 3) + "行。1行は40字以内。",
+    "・" + names + "の" + n + "人全員が、必ず1回以上話すこと。",
+    "・話者は必ず上記のidを使う。",
+    "・各キャラの口調を厳守。ティエラは敬語を使わない。ウェインは「〜だぜ」を使わない。",
+    "・日常の何気ない、少し微笑ましい会話にする。深刻にしない。",
+    "・次のJSONだけを出力: {\"lines\":[[\"id\",\"セリフ\"],[\"id\",\"セリフ\"]]}",
+  ].join("\n");
+}
+
+function createSound(){
+  let ctx = null, master = null, waveGain = null, rainGain = null, bgmTimer = null;
+  let mode = { phase:"昼", weather:"晴れ", festival:false, view:"island" };
+  function note(freq, dur, vol, type){
+    if (!ctx || ctx.state !== "running") return;
+    const o = ctx.createOscillator();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    const g = ctx.createGain();
+    const t = ctx.currentTime;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function ensure(){
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random()*2 - 1;
+    // 波の音
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+    waveGain = ctx.createGain(); waveGain.gain.value = 0.05;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.14;
+    const lfoG = ctx.createGain(); lfoG.gain.value = 0.03;
+    lfo.connect(lfoG); lfoG.connect(waveGain.gain);
+    src.connect(lp); lp.connect(waveGain); waveGain.connect(master);
+    src.start(); lfo.start();
+    // 雨の音
+    const rs = ctx.createBufferSource(); rs.buffer = buf; rs.loop = true; rs.playbackRate.value = 1.7;
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1400;
+    rainGain = ctx.createGain(); rainGain.gain.value = 0;
+    rs.connect(hp); hp.connect(rainGain); rainGain.connect(master);
+    rs.start();
+    // のんびりBGM(ペンタトニックの爪弾き)
+    const scaleDay = [262, 294, 330, 392, 440, 523];
+    const scaleNight = [220, 262, 294, 330, 392];
+    bgmTimer = setInterval(function(){
+      if (!ctx || ctx.state !== "running") return;
+      const fes = mode.festival && (mode.phase === "夜" || mode.phase === "夕方");
+      if (Math.random() < (fes ? 0.9 : 0.5)){
+        const sc = (mode.phase === "夜" || mode.phase === "深夜") ? scaleNight : scaleDay;
+        const f = sc[Math.floor(Math.random()*sc.length)];
+        note(f * (fes && Math.random() < 0.3 ? 2 : 1), fes ? 0.2 : 0.32, 0.06, "sine");
+      }
+    }, 700);
+  }
+  function applyMode(){
+    if (rainGain) rainGain.gain.value = mode.weather === "雨" ? 0.06 : mode.weather === "雪" ? 0.02 : 0;
+    if (waveGain) waveGain.gain.value = mode.view === "ruins" ? 0.015 : 0.05;
+  }
+  return {
+    enable: async function(){
+      ensure();
+      if (ctx && ctx.state === "suspended") await ctx.resume();
+      applyMode();
+    },
+    disable: function(){ if (ctx && ctx.state === "running") ctx.suspend(); },
+    setMode: function(m){ mode = m; applyMode(); },
+    sfx: function(name){
+      if (!ctx || ctx.state !== "running") return;
+      if (name === "kanpai"){
+        note(880, 0.5, 0.12, "triangle");
+        setTimeout(function(){ note(1175, 0.6, 0.12, "triangle"); }, 120);
+      }
+      if (name === "firework"){
+        note(1568, 0.8, 0.1, "sine");
+        setTimeout(function(){ note(1047, 0.5, 0.07, "sine"); }, 150);
+      }
+      if (name === "birthday"){
+        [523, 659, 784, 1047].forEach(function(f, i){
+          setTimeout(function(){ note(f, 0.35, 0.12, "triangle"); }, i*140);
+        });
+      }
+    },
+  };
+}
+
+/* =========================================================
+   保存(localStorage。使えない環境ではメモリだけで動きます)
+   ========================================================= */
+var LSP = "faldago:";
+var memStore = {};
+function lsGet(key){
+  if (memStore[key] !== undefined) return memStore[key];
+  try{
+    var v = localStorage.getItem(LSP + key);
+    return v == null ? null : JSON.parse(v);
+  } catch(e){ return null; }
+}
+function lsSet(key, val){
+  memStore[key] = val;
+  try{ localStorage.setItem(LSP + key, JSON.stringify(val)); return true; }
+  catch(e){ return false; }
+}
+function lsDel(key){
+  delete memStore[key];
+  try{ localStorage.removeItem(LSP + key); } catch(e){}
+}
+
+/* =========================================================
+   AI接続(Gemini / Claude。キーはこの端末の中だけに保存)
+   ========================================================= */
+var AI_PRESETS = {
+  gemini: { label:"Gemini(Google AI Studio)", model:"gemini-2.5-flash",
+            keyUrl:"https://aistudio.google.com/apikey", keyHint:"AI Studio の「Get API key」で発行" },
+  claude: { label:"Claude(Anthropic Console)", model:"claude-sonnet-5",
+            keyUrl:"https://console.anthropic.com/settings/keys", keyHint:"Console の API Keys で発行(有料)" },
+};
+var ai = {
+  provider: lsGet("ai-provider") || "none",
+  key: lsGet("ai-key") || "",
+  model: lsGet("ai-model") || "",
+};
+function aiModelName(){
+  if (ai.model) return ai.model;
+  var p = AI_PRESETS[ai.provider];
+  return p ? p.model : "";
+}
+function aiReady(){ return ai.provider !== "none" && !!ai.key; }
+
+async function fetchJson(url, opts, timeoutMs){
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, timeoutMs || 10000);
+  try{
+    opts.signal = ctrl.signal;
+    var res = await fetch(url, opts);
+    var data = null;
+    try{ data = await res.json(); } catch(e){ data = null; }
+    if (!res.ok){
+      var msg = data && data.error && data.error.message ? String(data.error.message) : "";
+      throw new Error("HTTP " + res.status + (msg ? ": " + msg.slice(0, 80) : ""));
+    }
+    return data;
+  } finally { clearTimeout(timer); }
+}
+async function callGemini(prompt, timeoutMs){
+  var url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+            encodeURIComponent(aiModelName()) + ":generateContent";
+  var data = await fetchJson(url, {
+    method: "POST",
+    headers: { "Content-Type":"application/json", "x-goog-api-key": ai.key },
+    body: JSON.stringify({
+      contents: [{ role:"user", parts:[{ text: prompt }] }],
+      generationConfig: { maxOutputTokens: 800, temperature: 1 },
+    }),
+  }, timeoutMs);
+  var cand = data && data.candidates && data.candidates[0];
+  var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
+  return parts.map(function(p){ return p.text || ""; }).join("\n");
+}
+async function callClaudeKey(prompt, timeoutMs){
+  var data = await fetchJson("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type":"application/json",
+      "x-api-key": ai.key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: aiModelName(),
+      max_tokens: 800,
+      messages: [{ role:"user", content: prompt }],
+    }),
+  }, timeoutMs);
+  return (data && data.content ? data.content : [])
+    .filter(function(b){ return b.type === "text"; })
+    .map(function(b){ return b.text; }).join("\n");
+}
+async function callAI(prompt, timeoutMs){
+  if (!aiReady()) throw new Error("AIの設定が未完了です");
+  var lastErr = null;
+  for (var i = 0; i < 2; i++){
+    try{
+      if (ai.provider === "gemini") return await callGemini(prompt, timeoutMs);
+      return await callClaudeKey(prompt, timeoutMs);
+    } catch(e){
+      lastErr = e;
+      if (String(e.message || "").indexOf("HTTP 4") === 0) break; // 認証・入力ミスは再試行しない
+      await new Promise(function(r){ setTimeout(r, 700); });
+    }
+  }
+  throw lastErr || new Error("接続できませんでした");
+}
+
+/* =========================================================
+   アプリの状態
+   ========================================================= */
+var app = {
+  tab: "log",
+  talkFilter: "all",
+  logs: [], talks: [], favorites: [], quotes: [], digests: [],
+  story: { activeId:null, chapter:0, done:[] },
+  portraits: JSON.parse(JSON.stringify(DEFAULT_PORTRAITS)),
+  birthdays: JSON.parse(JSON.stringify(DEFAULT_BIRTHDAYS)),
+  selected: null,
+  snap: { day:1, clock:"06:00", phase:"朝", season:"春", seasonDay:1, weather:"晴れ",
+          festival:false, expAway:false, view:"island", calLabel:"", storyChip:"", chips:[] },
+  aiOn: false, soundOn: false, paused: false, speed: 1,
+  aiFails: 0, aiTest: "",
+};
+var engine = null, sound = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function charDef(id){ return CHARS_DEF.find(function(c){ return c.id === id; }); }
+
+/* =========================================================
+   AI: 会話とひとこと日記
+   ========================================================= */
+function pushSysLog(text){
+  app.logs = [{ t:"—", text:text }].concat(app.logs).slice(0, 60);
+  if (app.tab === "log") renderTabBody();
+}
+async function aiGenerateTalk(ctx){
+  var prompt = "あなたは漫画『ファルダゴ乾杯日和』の脚本家です。指定されたJSON形式のみで出力し、前置き・解説・コードブロック記号は一切書かないこと。\n\n"
+             + buildTalkPrompt(ctx);
+  try{
+    var text = await callAI(prompt, 9000);
+    var clean = text.replace(/```json|```/g, "").trim();
+    var s = clean.indexOf("{"), e = clean.lastIndexOf("}");
+    var obj = JSON.parse(s >= 0 && e > s ? clean.slice(s, e + 1) : clean);
+    var ids = ctx.members.map(function(m){ return m.id; });
+    var lines = (obj.lines || [])
+      .filter(function(l){ return Array.isArray(l) && ids.indexOf(l[0]) >= 0 && typeof l[1] === "string" && l[1].trim(); })
+      .slice(0, ctx.members.length + 3)
+      .map(function(l){ return [l[0], l[1].trim().slice(0, 60)]; });
+    if (!lines.length) throw new Error("セリフを取り出せませんでした");
+    app.aiFails = 0;
+    return lines;
+  } catch(err){
+    app.aiFails++;
+    if (app.aiFails >= 2 && app.aiOn){
+      app.aiOn = false;
+      renderControls();
+      pushSysLog("✨ AI会話をオフにしました(" + (err.message || "接続エラー") + ")。設定から確認できます");
+    }
+    throw err;
+  }
+}
+async function aiGenerateDiary(entry){
+  try{
+    var narrator = CHARS_DEF[(entry.day - 1) % 4];
+    var prompt = [
+      "あなたは漫画『ファルダゴ乾杯日和』のキャラクターとして短い日記を書きます。日記の本文のみを出力し、前置きや記号は書かないこと。",
+      narrator.name + "(" + narrator.persona + ")として、今日の日記を一人称で2文・合計80字以内で書いてください。",
+      "口調: " + (AI_STYLE[narrator.id] || ""),
+      "今日のできごと: " + entry.lines.join(" / "),
+    ].join("\n");
+    var text = (await callAI(prompt, 9000)).trim().slice(0, 120);
+    if (!text) return;
+    app.digests = app.digests.map(function(d){
+      return d.id === entry.id ? Object.assign({}, d, { aiNote:{ name:narrator.name, text:text } }) : d;
+    });
+    lsSet("digests", app.digests);
+    if (app.tab === "diary") renderTabBody();
+  } catch(err){ /* 日記の追記は失敗しても無視 */ }
+}
+
+/* =========================================================
+   立ち絵(縮小してから保存)
+   ========================================================= */
+function readAndShrink(file, cb){
+  var r = new FileReader();
+  r.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 420, w = img.width, h = img.height;
+      if (w > max || h > max){
+        var sc = Math.min(max / w, max / h);
+        w = Math.round(w * sc); h = Math.round(h * sc);
+      }
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var cx = c.getContext("2d");
+      cx.drawImage(img, 0, 0, w, h);
+      var out = "";
+      try{ out = c.toDataURL("image/png"); } catch(err){ out = String(r.result); }
+      if (out.length > 520000){
+        var c2 = document.createElement("canvas");
+        c2.width = w; c2.height = h;
+        var cx2 = c2.getContext("2d");
+        cx2.fillStyle = "#FDF6E6"; cx2.fillRect(0, 0, w, h);
+        cx2.drawImage(img, 0, 0, w, h);
+        try{ out = c2.toDataURL("image/jpeg", 0.85); } catch(err){}
+      }
+      cb(out);
+    };
+    img.onerror = function(){ cb(String(r.result)); };
+    img.src = String(r.result);
+  };
+  r.readAsDataURL(file);
+}
+
+/* =========================================================
+   描画: ステータスバーと操作ボタン
+   ========================================================= */
+function renderStatus(){
+  var s = app.snap;
+  var html = "";
+  html += '<span class="pill day">' + s.day + '日目</span>';
+  html += '<span class="pill season">' + esc(s.season) + " " + s.seasonDay + "/" + SEASON_LEN + '</span>';
+  html += '<span class="pill weather">' + (WEATHER_EMOJI[s.weather] || "") + " " + esc(s.weather) + '</span>';
+  if (s.festival) html += '<span class="pill fes">🎆 祭りの日</span>';
+  if (s.calLabel) html += '<span class="pill cal">' + esc(s.calLabel) + '</span>';
+  if (s.storyChip) html += '<span class="pill story">📜 ' + esc(s.storyChip) + '</span>';
+  html += '<span class="clock">' + esc(s.clock) + '</span>';
+  html += '<span class="pill phase">' + esc(s.phase) + '</span>';
+  $("statusChips").innerHTML = html;
+}
+function renderControls(){
+  var s = app.snap;
+  var html = "";
+  html += '<button class="btn' + (app.soundOn ? " on-sound" : "") + '" data-act="sound">' + (app.soundOn ? "🔊 音" : "🔇 音") + '</button>';
+  html += '<button class="btn' + (app.aiOn ? " on-ai" : "") + '" data-act="ai">✨AI ' + (app.aiOn ? "ON" : "OFF") + '</button>';
+  if (s.expAway){
+    html += '<button class="btn' + (s.view === "ruins" ? " on-ruins" : "") + '" data-act="view">' +
+            (s.view === "ruins" ? "🏝️ 島へ" : "⛵ 遺跡島") + '</button>';
+  }
+  html += '<button class="btn" data-act="pause">' + (app.paused ? "▶" : "⏸") + '</button>';
+  [1, 2, 4].forEach(function(v){
+    html += '<button class="btn spd' + (app.speed === v ? " on" : "") + '" data-act="speed" data-v="' + v + '">' + v + 'x</button>';
+  });
+  $("ctrls").innerHTML = html;
+}
+function renderCharChips(){
+  var html = "";
+  app.snap.chips.forEach(function(ch){
+    var p = app.portraits[ch.id];
+    html += '<button class="charchip' + (app.selected === ch.id ? " sel" : "") + '" data-act="pick" data-v="' + ch.id + '">';
+    html += p ? '<img src="' + esc(p) + '" alt="">' : '<span class="dot" style="background:' + ch.hair + '"></span>';
+    html += '<span class="nm">' + esc(ch.name) + '</span>';
+    html += '<span class="st">' + esc(ch.st) + '</span>';
+    html += '</button>';
+  });
+  $("charChips").innerHTML = html;
+}
+function renderCharPanel(){
+  var box = $("charPanel");
+  if (!app.selected || !engine){ box.innerHTML = ""; box.hidden = true; return; }
+  var info = engine.describe(app.selected);
+  if (!info){ box.innerHTML = ""; box.hidden = true; return; }
+  var p = app.portraits[info.id];
+  var html = '<div class="panel">';
+  if (p) html += '<img class="portrait" src="' + esc(p) + '" alt="' + esc(info.name) + '">';
+  html += '<div class="pbody">';
+  html += '<h2>' + esc(info.name) + '</h2><p class="meta">' + esc(info.meta) + '</p>';
+  html += '<p class="persona">' + esc(info.persona) + '</p>';
+  html += '<p class="line"><b>いま</b>' + esc(info.now) + '</p>';
+  html += '<p class="line"><b>きぶん</b>' + esc(info.mood) + '</p>';
+  html += '<p class="line"><b>ひとこと</b>「' + esc(info.last) + '」</p>';
+  html += '<p class="relhead">みんなとの関係</p>';
+  info.rels.forEach(function(r){
+    var heart = r.stage === "相棒" ? "🧡" : r.stage === "気心知れた" ? "💛" : "🤍";
+    html += '<div class="rel"><span class="rn">' + esc(r.name) + '</span>' +
+            '<span class="bar"><i style="width:' + r.pct + '%"></i></span>' +
+            '<span class="rs">' + heart + " " + esc(r.stage) + '</span></div>';
+  });
+  html += '</div></div>';
+  box.innerHTML = html;
+  box.hidden = false;
+}
+
+/* =========================================================
+   描画: タブ
+   ========================================================= */
+var TABS = [["log","🌊 できごと"],["talks","💬 かいわ"],["diary","📖 絵日記"],["story","📜 ものがたり"],["settings","⚙️ 設定"]];
+function renderTabs(){
+  $("tabs").innerHTML = TABS.map(function(t){
+    return '<button class="tab' + (app.tab === t[0] ? " on" : "") + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>';
+  }).join("");
+}
+function talkCard(tk){
+  var fav = app.favorites.some(function(f){ return f.id === tk.id; });
+  var cls = fav ? "talk fav" : tk.ai ? "talk ai" : "talk";
+  var h = '<div class="' + cls + '">';
+  h += '<div class="thead"><p class="tmeta">' + tk.day + '日目 ' + esc(tk.time) + ' ・ ' + esc(tk.place) +
+       (tk.ai ? ' <b class="aimark">✨AI</b>' : "") + '</p><div class="tbtns">';
+  h += '<button class="mini' + (fav ? " starred" : "") + '" data-act="fav" data-v="' + esc(tk.id) + '">' + (fav ? "⭐" : "☆") + '</button>';
+  h += '<button class="mini" data-act="quote" data-v="' + esc(tk.id) + '">📖引用</button>';
+  h += '</div></div>';
+  tk.lines.forEach(function(ln){
+    var cd = charDef(ln[0]);
+    h += '<div class="say"><span class="dot sm" style="background:' + (cd ? cd.hair : "#999") + '"></span>' +
+         '<p><b>' + esc(ln[1]) + '</b>「' + esc(ln[2]) + '」</p></div>';
+  });
+  h += '</div>';
+  return h;
+}
+function renderTabBody(){
+  var box = $("tabBody");
+  if (app.tab === "log"){
+    if (!app.logs.length){ box.innerHTML = '<div class="card muted">島の一日が始まると、ここにできごとが流れます。</div>'; return; }
+    box.innerHTML = '<div class="card"><ul class="loglist">' + app.logs.slice(0, 14).map(function(l){
+      return '<li><span class="lt">' + esc(l.t) + '</span>' + esc(l.text) + '</li>';
+    }).join("") + '</ul></div>';
+    return;
+  }
+  if (app.tab === "talks"){
+    var aiN = app.talks.filter(function(t){ return t.ai; }).length;
+    var h = '<div class="filters">';
+    h += '<button class="chip' + (app.talkFilter === "all" ? " on" : "") + '" data-act="filter" data-v="all">すべて (' + app.talks.length + ')</button>';
+    h += '<button class="chip ai' + (app.talkFilter === "ai" ? " on" : "") + '" data-act="filter" data-v="ai">✨AIのみ (' + aiN + ')</button>';
+    h += '<button class="chip fav' + (app.talkFilter === "fav" ? " on" : "") + '" data-act="filter" data-v="fav">⭐お気に入り (' + app.favorites.length + ')</button>';
+    if (app.talks.length && app.talkFilter !== "fav") h += '<button class="chip danger" data-act="clearTalks">ログを消す</button>';
+    h += '</div>';
+    if (app.talkFilter === "fav") h += '<p class="hint">⭐をつけた会話は、ログがいっぱいになっても消えずにずっと残ります。</p>';
+    var shown = app.talkFilter === "fav" ? app.favorites
+              : app.talks.filter(function(t){ return app.talkFilter === "all" || t.ai; });
+    if (!shown.length){
+      h += '<div class="card muted">' + (app.talkFilter === "fav"
+        ? "心に残った会話の☆を押すと、ここに永久保存されます。"
+        : "キャラ同士がおしゃべりすると、ここに自動でたまっていきます。") + '</div>';
+    } else {
+      h += shown.map(talkCard).join("");
+    }
+    box.innerHTML = h;
+    return;
+  }
+  if (app.tab === "diary"){
+    if (!app.digests.length){
+      box.innerHTML = '<div class="card muted">夜(22時ごろ)になると、その日のできごとが絵日記としてまとまります。</div>';
+      return;
+    }
+    box.innerHTML = app.digests.map(function(d, i){
+      var h = '<div class="diary' + (i % 2 ? " tilt-a" : " tilt-b") + '">';
+      h += '<div class="dhead"><h3>' + d.day + '日目・' + esc(d.season) +
+           (d.festival ? "・🎆祭り" : "") + (d.story ? " ・📜" + esc(d.story) : "") + '</h3>' +
+           '<span class="wx">' + (WEATHER_EMOJI[d.weather] || "") + '</span></div>';
+      h += '<div class="faces">' + CHARS_DEF.map(function(c){
+        var p = app.portraits[c.id];
+        return p ? '<img src="' + esc(p) + '" alt="">' : '<span class="dot sm" style="background:' + c.hair + '"></span>';
+      }).join("") + '</div>';
+      h += d.lines.map(function(ln){ return '<p class="dline">・' + esc(ln) + '</p>'; }).join("");
+      var manual = app.quotes.filter(function(q){ return q.day === d.day; });
+      var auto = d.aiQuote && !manual.some(function(q){ return q.id === d.aiQuote.id; }) ? [d.aiQuote] : [];
+      manual.concat(auto).forEach(function(q){
+        var isManual = app.quotes.some(function(x){ return x.id === q.id; });
+        h += '<div class="quote"><div class="qhead"><p>💬 ' + esc(q.time) + ' ' + esc(q.place) + 'でのひとコマ</p>' +
+             (isManual ? '<button class="mini danger" data-act="unquote" data-v="' + esc(q.id) + '">はずす</button>' : "") + '</div>';
+        h += q.lines.map(function(ln){ return '<p class="dline"><b>' + esc(ln[1]) + '</b>「' + esc(ln[2]) + '」</p>'; }).join("");
+        h += '</div>';
+      });
+      if (d.aiNote){
+        h += '<div class="ainote"><p class="qhead">✍️ ' + esc(d.aiNote.name) + 'のひとこと日記</p><p class="dline">' + esc(d.aiNote.text) + '</p></div>';
+      }
+      h += '</div>';
+      return h;
+    }).join("");
+    return;
+  }
+  if (app.tab === "story"){
+    var h = '<p class="hint">島では、ときどき数日にわたる「ものがたり」が始まります。始まりの合図は、朝のできごとに。</p>';
+    h += STORY_ARCS.map(function(arc){
+      var stt = app.story.done.indexOf(arc.id) >= 0 ? "done" : app.story.activeId === arc.id ? "active" : "hidden";
+      var badge = stt === "done" ? "完結" : stt === "active" ? "第" + (app.story.chapter + 1) + "章 進行中" : "まだ始まっていない";
+      var s = '<div class="card arc"><div class="ahead"><h3>' + (stt === "hidden" ? "???" : "📜 " + esc(arc.title)) +
+              '</h3><span class="badge ' + stt + '">' + badge + '</span></div>';
+      if (stt !== "hidden"){
+        s += '<ul class="chapters">' + arc.chapters.map(function(ch, i){
+          if (stt === "active" && i > app.story.chapter) return "";
+          var mark = (stt === "done" || i < app.story.chapter) ? "✓" : "▶";
+          return '<li>' + mark + ' 第' + (i + 1) + '章 「' + esc(ch.title) + '」</li>';
+        }).join("") + '</ul>';
+      }
+      return s + '</div>';
+    }).join("");
+    box.innerHTML = h;
+    return;
+  }
+  renderSettings();
+}
+
+/* =========================================================
+   描画: 設定タブ
+   ========================================================= */
+function renderSettings(){
+  var p = AI_PRESETS[ai.provider];
+  var h = "";
+  h += '<div class="card">';
+  h += '<h3>✨ AI会話</h3>';
+  h += '<p class="hint">自分のAPIキーを入れると、キャラたちがその場の状況を踏まえた即興の会話をします。キーはこの端末のブラウザにだけ保存され、どこにも送信されません(AIサービス以外)。</p>';
+  h += '<label class="fld">使うAI</label>';
+  h += '<select id="aiProvider"><option value="none"' + (ai.provider === "none" ? " selected" : "") + '>使わない(固定セリフだけで遊ぶ)</option>';
+  Object.keys(AI_PRESETS).forEach(function(k){
+    h += '<option value="' + k + '"' + (ai.provider === k ? " selected" : "") + '>' + esc(AI_PRESETS[k].label) + '</option>';
+  });
+  h += '</select>';
+  if (p){
+    h += '<label class="fld">APIキー</label>';
+    h += '<input id="aiKey" type="password" autocomplete="off" placeholder="ここに貼り付け" value="' + esc(ai.key) + '">';
+    h += '<p class="hint">' + esc(p.keyHint) + ' → <a href="' + p.keyUrl + '" target="_blank" rel="noopener">キーの発行ページを開く</a></p>';
+    h += '<label class="fld">モデル名</label>';
+    h += '<input id="aiModel" type="text" autocomplete="off" placeholder="' + esc(p.model) + '" value="' + esc(ai.model) + '">';
+    h += '<p class="hint">空欄なら ' + esc(p.model) + ' を使います。モデル名は提供元で変わることがあります。</p>';
+    h += '<div class="row"><button class="btn primary" id="aiSave">設定を保存</button>' +
+         '<button class="btn" id="aiTest">🔌 接続テスト</button></div>';
+    if (app.aiTest === "testing") h += '<p class="hint">確認中…</p>';
+    else if (app.aiTest === "ok") h += '<p class="ok">✅ つながりました。AI会話が使えます</p>';
+    else if (app.aiTest) h += '<p class="ng">❌ ' + esc(app.aiTest) + '</p>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><h3>🎂 誕生日</h3>';
+  h += '<p class="hint">誕生日の朝はお知らせ、夜はみんなでお祝いになります。1季節は' + SEASON_LEN + '日、' + SEASON_LEN + '日目は祭りの日です。</p>';
+  CHARS_DEF.forEach(function(c){
+    var b = app.birthdays[c.id] || { s:"春", d:1 };
+    h += '<div class="bdrow"><span class="nm">' + esc(c.name) + '</span>';
+    h += '<select data-bd="' + c.id + '" data-f="s">' + SEASONS.map(function(s){
+      return '<option value="' + s + '"' + (b.s === s ? " selected" : "") + '>' + s + '</option>';
+    }).join("") + '</select>';
+    h += '<select data-bd="' + c.id + '" data-f="d">' + [1,2,3,4,5,6].map(function(d){
+      return '<option value="' + d + '"' + (b.d === d ? " selected" : "") + '>' + d + '日目</option>';
+    }).join("") + '</select></div>';
+  });
+  h += '</div>';
+
+  h += '<div class="card"><h3>🖼️ 立ち絵</h3>';
+  h += '<p class="hint">画像を選ぶと、プロフィールと絵日記に表示されます(この端末に保存)。</p>';
+  CHARS_DEF.forEach(function(c){
+    var pt = app.portraits[c.id];
+    h += '<div class="ptrow">';
+    h += pt ? '<img class="pthumb" src="' + esc(pt) + '" alt="">'
+            : '<span class="pthumb empty"><span class="dot" style="background:' + c.hair + '"></span></span>';
+    h += '<span class="nm">' + esc(c.name) + '</span>';
+    h += '<label class="btn file">画像を選ぶ<input type="file" accept="image/*" data-pt="' + c.id + '" hidden></label>';
+    if (pt) h += '<button class="btn danger" data-act="rmPortrait" data-v="' + c.id + '">外す</button>';
+    h += '</div>';
+  });
+  h += '</div>';
+
+  h += '<div class="card"><h3>🔄 はじめからやり直す</h3>';
+  h += '<p class="hint">島の記録をぜんぶ消して、1日目の朝から始めます。会話ログ・⭐お気に入り・絵日記・関係性・ものがたりの記録も消えます。</p>';
+  h += '<button class="btn danger big" data-act="clearAll">クリアして1日目から始める</button>';
+  h += '<p class="hint">進み具合(何日目か)・関係性・絵日記・会話ログ・⭐お気に入りは自動保存されます。</p>';
+  h += '</div>';
+
+  $("tabBody").innerHTML = h;
+  bindSettings();
+}
+function bindSettings(){
+  var prov = $("aiProvider");
+  if (prov){
+    prov.addEventListener("change", function(){
+      ai.provider = prov.value;
+      ai.model = "";
+      lsSet("ai-provider", ai.provider);
+      lsSet("ai-model", "");
+      app.aiTest = "";
+      if (ai.provider === "none"){ app.aiOn = false; renderControls(); }
+      renderSettings();
+    });
+  }
+  var save = $("aiSave");
+  if (save){
+    save.addEventListener("click", function(){
+      ai.key = ($("aiKey").value || "").trim();
+      ai.model = ($("aiModel").value || "").trim();
+      lsSet("ai-key", ai.key);
+      lsSet("ai-model", ai.model);
+      app.aiTest = "";
+      app.aiFails = 0;
+      if (aiReady()){ app.aiOn = true; }
+      renderControls();
+      renderSettings();
+      pushSysLog("✨ AIの設定を保存しました");
+    });
+  }
+  var test = $("aiTest");
+  if (test){
+    test.addEventListener("click", async function(){
+      ai.key = ($("aiKey").value || "").trim();
+      ai.model = ($("aiModel").value || "").trim();
+      lsSet("ai-key", ai.key); lsSet("ai-model", ai.model);
+      app.aiTest = "testing"; renderSettings();
+      try{
+        var t = await callAI("テストです。「OK」とだけ返してください。", 9000);
+        app.aiTest = t && t.trim() ? "ok" : "応答が空でした";
+        if (app.aiTest === "ok"){ app.aiOn = true; app.aiFails = 0; renderControls(); }
+      } catch(e){
+        app.aiTest = (e && e.message ? e.message : "接続できませんでした");
+      }
+      renderSettings();
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bd]"), function(sel){
+    sel.addEventListener("change", function(){
+      var id = sel.getAttribute("data-bd"), f = sel.getAttribute("data-f");
+      if (f === "s") app.birthdays[id].s = sel.value;
+      else app.birthdays[id].d = parseInt(sel.value, 10) || 1;
+      if (engine) engine.setBirthdays(app.birthdays);
+      lsSet("birthdays", app.birthdays);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pt]"), function(inp){
+    inp.addEventListener("change", function(){
+      var id = inp.getAttribute("data-pt");
+      var f = inp.files && inp.files[0];
+      inp.value = "";
+      if (!f) return;
+      readAndShrink(f, function(url){
+        app.portraits[id] = url;
+        var ok = lsSet("portrait-" + id, url);
+        renderCharChips();
+        renderCharPanel();
+        renderSettings();
+        if (!ok) pushSysLog("⚠️ 立ち絵が大きすぎて保存できませんでした(この画面では表示されます)");
+      });
+    });
+  });
+}
+
+/* =========================================================
+   操作(タップ)
+   ========================================================= */
+function setTab(t){ app.tab = t; renderTabs(); renderTabBody(); }
+function toggleFav(id){
+  var tk = app.talks.concat(app.favorites).find(function(t){ return t.id === id; });
+  if (!tk) return;
+  var exists = app.favorites.some(function(f){ return f.id === id; });
+  app.favorites = exists ? app.favorites.filter(function(f){ return f.id !== id; })
+                         : [Object.assign({}, tk)].concat(app.favorites);
+  lsSet("favorites", app.favorites);
+  renderTabBody();
+}
+function quoteToDiary(id){
+  var tk = app.talks.concat(app.favorites).find(function(t){ return t.id === id; });
+  if (!tk) return;
+  if (!app.quotes.some(function(q){ return q.id === id; })){
+    app.quotes = [Object.assign({}, tk)].concat(app.quotes).slice(0, 60);
+    lsSet("quotes", app.quotes);
+  }
+  setTab("diary");
+}
+async function clearAll(){
+  if (!window.confirm("島の記録をぜんぶ消して、1日目からやり直しますか?")) return;
+  app.talks = []; app.favorites = []; app.quotes = []; app.digests = []; app.logs = [];
+  app.story = { activeId:null, chapter:0, done:[] };
+  app.birthdays = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAYS));
+  app.selected = null;
+  ["talks","favorites","quotes","digests","relationships","story","birthdays","day"].forEach(lsDel);
+  if (engine) engine.resetAll();
+  renderCharPanel();
+  renderTabBody();
+}
+function onTap(e){
+  var el = e.target.closest("[data-act]");
+  if (!el) return;
+  var act = el.getAttribute("data-act");
+  var v = el.getAttribute("data-v");
+  if (act === "tab") setTab(v);
+  else if (act === "filter"){ app.talkFilter = v; renderTabBody(); }
+  else if (act === "fav") toggleFav(v);
+  else if (act === "quote") quoteToDiary(v);
+  else if (act === "unquote"){
+    app.quotes = app.quotes.filter(function(q){ return q.id !== v; });
+    lsSet("quotes", app.quotes);
+    renderTabBody();
+  }
+  else if (act === "clearTalks"){
+    if (window.confirm("会話ログを消しますか?(⭐お気に入りは残ります)")){
+      app.talks = []; lsSet("talks", []); renderTabBody();
+    }
+  }
+  else if (act === "clearAll") clearAll();
+  else if (act === "rmPortrait"){
+    app.portraits[v] = "";
+    lsDel("portrait-" + v);
+    renderCharChips(); renderCharPanel(); renderSettings();
+  }
+  else if (act === "pick"){
+    app.selected = (app.selected === v ? null : v);
+    renderCharChips(); renderCharPanel();
+  }
+  else if (act === "pause"){ app.paused = !app.paused; engine.setPaused(app.paused); renderControls(); }
+  else if (act === "speed"){ app.speed = parseInt(v, 10); engine.setSpeed(app.speed); renderControls(); }
+  else if (act === "view"){ engine.setView(app.snap.view === "ruins" ? "island" : "ruins"); }
+  else if (act === "sound") toggleSound();
+  else if (act === "ai"){
+    if (!aiReady()){ setTab("settings"); pushSysLog("✨ AIを使うには、設定でAPIキーを登録してください"); return; }
+    app.aiOn = !app.aiOn;
+    if (app.aiOn) app.aiFails = 0;
+    renderControls();
+  }
+}
+async function toggleSound(){
+  if (!sound) sound = createSound();
+  if (!app.soundOn){ await sound.enable(); app.soundOn = true; }
+  else { sound.disable(); app.soundOn = false; }
+  renderControls();
+}
+
+/* =========================================================
+   起動
+   ========================================================= */
+function boot(){
+  var canvas = $("cv");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 保存データの読み込み
+  var saved = {
+    rels: lsGet("relationships"),
+    story: lsGet("story"),
+    birthdays: lsGet("birthdays"),
+    digests: lsGet("digests"),
+    talks: lsGet("talks"),
+    favorites: lsGet("favorites"),
+    quotes: lsGet("quotes"),
+    day: lsGet("day"),
+  };
+  if (Array.isArray(saved.digests)) app.digests = saved.digests;
+  if (Array.isArray(saved.talks)) app.talks = saved.talks;
+  if (Array.isArray(saved.favorites)) app.favorites = saved.favorites;
+  if (Array.isArray(saved.quotes)) app.quotes = saved.quotes;
+  if (saved.birthdays) app.birthdays = Object.assign(app.birthdays, saved.birthdays);
+  CHARS_DEF.forEach(function(c){
+    var p = lsGet("portrait-" + c.id);
+    if (typeof p === "string" && p) app.portraits[c.id] = p;
+  });
+  app.aiOn = aiReady();
+
+  var lastAway = false, lastView = "island";
+
+  engine = createEngine(canvas, {
+    reduceMotion: reduceMotion,
+    getSelected: function(){ return app.selected; },
+    canAI: function(){ return app.aiOn && aiReady(); },
+    generateTalk: aiGenerateTalk,
+    log: function(entry){
+      app.logs = [entry].concat(app.logs).slice(0, 60);
+      if (app.tab === "log") renderTabBody();
+    },
+    talkLog: function(entry){
+      var nd = [entry].concat(app.talks);
+      while (nd.length > 120){
+        var idx = -1;
+        for (var i = nd.length - 1; i >= 0; i--){ if (!nd[i].ai){ idx = i; break; } }
+        nd.splice(idx >= 0 ? idx : nd.length - 1, 1);
+      }
+      app.talks = nd;
+      lsSet("talks", nd);
+      if (app.tab === "talks") renderTabBody();
+    },
+    digest: function(d){
+      var todaysAi = app.talks.filter(function(t){ return t.ai && t.day === d.day; });
+      var best = null;
+      todaysAi.forEach(function(t){ if (!best || t.lines.length > best.lines.length) best = t; });
+      var entry = best ? Object.assign({}, d, { aiQuote: best }) : d;
+      app.digests = [entry].concat(app.digests).slice(0, 30);
+      lsSet("digests", app.digests);
+      if (app.tab === "diary") renderTabBody();
+      if (app.aiOn && aiReady()) aiGenerateDiary(entry);
+    },
+    dayChange: function(day){ lsSet("day", day); },
+    relChange: function(rels){ lsSet("relationships", rels); },
+    sfx: function(name){ if (app.soundOn && sound) sound.sfx(name); },
+    storyChange: function(s){
+      app.story = s;
+      lsSet("story", { done: s.done });
+      if (app.tab === "story") renderTabBody();
+    },
+    tick: function(snap){
+      app.snap = snap;
+      renderStatus();
+      renderCharChips();
+      if (app.selected) renderCharPanel();
+      if (snap.expAway !== lastAway || snap.view !== lastView){
+        lastAway = snap.expAway; lastView = snap.view;
+        renderControls();
+      }
+      if (app.soundOn && sound){
+        sound.setMode({ phase:snap.phase, weather:snap.weather, festival:snap.festival, view:snap.view });
+      }
+    },
+  });
+  if (saved.rels) engine.setRels(saved.rels);
+  if (saved.story) engine.setStory({ done: saved.story.done });
+  engine.setBirthdays(app.birthdays);
+  if (typeof saved.day === "number" && saved.day > 1) engine.startFromDay(saved.day);
+
+  renderStatus();
+  renderCharChips();
+  renderTabs();
+  renderControls();
+  renderTabBody();
+  renderCharPanel();
+
+  document.body.addEventListener("click", onTap);
+  canvas.addEventListener("pointerdown", function(e){
+    var r = canvas.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * 960;
+    var y = (e.clientY - r.top) / r.height * 680;
+    var hit = engine.pick(x, y);
+    app.selected = (hit === app.selected ? null : hit);
+    renderCharChips();
+    renderCharPanel();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && sound && app.soundOn) sound.disable();
+    else if (!document.hidden && sound && app.soundOn) sound.enable();
+  });
+
+  var raf = function(now){ engine.frame(now); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+
+</script>
+</body>
+</html>

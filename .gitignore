@@ -1,0 +1,12 @@
+# OS / OneDrive が作る一時ファイル
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# エディタ
+.vscode/
+.idea/
+*.swp
+
+# 配布用アーカイブ
+*.zip
