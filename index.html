@@ -331,11 +331,11 @@ const SCENARIO = {
         [["wayne","新作の煮込み、味見してみない?"],["tierra","…この紫色のお肉、なあに?"],["wayne","聞かない方が美味しく食べられるよ"]],
         [["tierra","ウェインは昔、冒険者だったんだよね"],["wayne","うん、まあね。今は支える側が性に合ってるんだ"]],
       ],
-      "tierra|romdo": [
+      "romdo|tierra": [
         [["romdo","店はどうだ。困りごとがあれば言え"],["tierra","うん!みんな親切にしてくれるよ"],["romdo","そうか。何かあれば俺の顔を使え"]],
         [["tierra","ロムドって、本当に顔が広いんだね"],["romdo","まあな。この島は人の縁でできてんだ"]],
       ],
-      "wayne|romdo": [
+      "romdo|wayne": [
         [["romdo","例の遺跡の報告書、回しといたぞ"],["wayne","助かるよ。今度なんか奢るね"],["romdo","魔獣肉以外にしろよ"]],
         [["wayne","最近、島が平和で良いねえ"],["romdo","お前がそう言うと、なんか起きそうで怖えな"]],
       ],
@@ -401,11 +401,11 @@ const REL_TALKS = {
     s2: [[["tierra","ウェインの料理、おばあちゃんの味に少し似てるんだ"],["wayne","それ、最高の褒め言葉だね"]]],
     s3: [[["wayne","ティエラは、もうすっかりファルダゴの子だね"],["tierra","えへへ、みんなのおかげだよ"]]],
   },
-  "tierra|romdo": {
+  "romdo|tierra": {
     s2: [[["romdo","困りごとはないか…って、もう聞き飽きたか"],["tierra","ううん。いつもありがとう、ロムド"]]],
     s3: [[["tierra","ロムドって、島のお兄ちゃんみたいだね"],["romdo","…悪くねえな、それも"]]],
   },
-  "wayne|romdo": {
+  "romdo|wayne": {
     s2: [[["romdo","昔のお前なら、もっと無茶してた"],["wayne","今は守りたいものが増えたからね"]]],
     s3: [[["wayne","ロムドとなら、どんな厄介ごとも何とかなる気がするよ"],["romdo","おう。任せとけ"]]],
   },
@@ -625,8 +625,118 @@ const BIRTHDAY_REPLY = {
   romdo:"…悪くねえ夜だ。ありがとよ",
 };
 
+/* ===================== ハプニング(内蔵の小さな出来事) ===================== */
+const HAPPENING_CHANCE = 0.25; // 【要確認】発生確率。プレイ感で調整余地あり
+/* 内蔵の文面。solo=1人のときのひとりごと、group=2人以上のとき先頭2人が話す短い会話 */
+const HAPPENING_TOPICS = [
+  { id:"found_odd", label:"誰かが妙な物を拾った",
+    solo:{ leo:"……これ、何だろう。拾ってみたけど、見たことない素材だ",
+           tierra:"浜でこんなの拾ったの。ちょっと気になっちゃうな",
+           wayne:"河原でこんなの見つけたよ。何に使うのか、さっぱりだけどね",
+           romdo:"こんなガラクタ拾っちまってな。捨てるのも忍びなくてよ" },
+    group:{ leo:"見ろ、これ!回路の切れ端みたいだけど、見たことない素材だ",
+            tierra:"浜でこんなの拾ったの。魔法の道具みたいで気になるんだよね",
+            wayne:"河原でこんなの見つけたよ。何に使うのか、さっぱりわからないけどね",
+            romdo:"こんなガラクタ拾っちまってな。まあ、捨てるのも忍びなくてよ" } },
+  { id:"cooking_mishap", label:"誰かが料理をしくじった",
+    solo:{ leo:"……鍋、少し焦がした。集中しすぎて火を見てなかった",
+           tierra:"お鍋の味付け、ちょっと失敗しちゃった",
+           wayne:"今日のスープ、ちょっと味が決まらなかったよ",
+           romdo:"飯、ちっと焦がしちまった" },
+    group:{ leo:"……鍋、少し焦がした。集中しすぎて火を見てなかった",
+            tierra:"お鍋の味付け、ちょっと失敗しちゃった。でも食べれる、はず!",
+            wayne:"今日のスープ、ちょっと味が決まらなかったよ。次で挽回するね",
+            romdo:"飯、ちっと焦がしちまった。味は…まあ、食えなくはねえ" } },
+  { id:"rare_visitor", label:"珍しい客が島に来た",
+    solo:{ leo:"遠方から来た冒険者、変わった装備をつけてたぞ",
+           tierra:"さっき見慣れない旅の人が店を覗いてたよ",
+           wayne:"見かけない顔の冒険者が来てたよ",
+           romdo:"よそから来た依頼人が顔出しててな" },
+    group:{ leo:"遠方から来た冒険者、変わった装備をつけてたぞ。あとで話を聞きたい",
+            tierra:"さっき見慣れない旅の人が店を覗いてたよ。どこから来たのかな",
+            wayne:"見かけない顔の冒険者が来てたよ。腹減ってそうだったから飯を出したよ",
+            romdo:"よそから来た依頼人が顔出しててな。話は筋が通ってたぞ" } },
+  { id:"stray_cat", label:"迷い猫が迷い込んできた",
+    solo:{ leo:"工房に猫が入ってきた。部品を落とさないか気が気じゃない",
+           tierra:"お店に猫が迷い込んできたの。人懐っこいんだよ",
+           wayne:"厨房の前で猫がにゃあにゃあ鳴いてたよ",
+           romdo:"受付に猫が居座っててな" },
+    group:{ leo:"工房に猫が入ってきた。部品を落とさないか気が気じゃない",
+            tierra:"お店に猫が迷い込んできたの。人懐っこくてかわいいんだよ",
+            wayne:"厨房の前で猫がにゃあにゃあ鳴いてたよ。おこぼれ、あげちゃった",
+            romdo:"受付に猫が居座っててな。追い出すのも忍びなくてほっといた" } },
+  { id:"sudden_rain", label:"急に小雨が降ってきた",
+    solo:{ leo:"急に降ってきたな。機材、濡らさないように運び込まないと",
+           tierra:"急な雨、びっくりしたよ",
+           wayne:"にわか雨だね。洗濯物、間に合ったかなあ",
+           romdo:"急に降ってきやがった" },
+    group:{ leo:"急に降ってきたな。機材、濡らさないように運び込まないと",
+            tierra:"急な雨、びっくりしたよ。商品、慌てて中に入れたの",
+            wayne:"にわか雨だね。洗濯物、間に合ったかなあ",
+            romdo:"急に降ってきやがった。書類、濡らさずに済んでよかった" } },
+  { id:"gadget_glitch", label:"魔導具の調子がおかしくなった",
+    solo:{ leo:"工房のランプが点滅しっぱなしだ。配線を見直さないと",
+           tierra:"店の魔導具、急に光り方が変になったの",
+           wayne:"巡回用のランタン、調子が悪くてね",
+           romdo:"受付の連絡用の魔導具が誤作動しててな" },
+    group:{ leo:"工房のランプが点滅しっぱなしだ。配線を見直さないと",
+            tierra:"店の魔導具、急に光り方が変になったの。壊れちゃったかな",
+            wayne:"巡回用のランタン、調子が悪くてね。レオに見てもらおうかな",
+            romdo:"受付の連絡用の魔導具が誤作動しててな。困ったもんだ" } },
+  { id:"weird_map", label:"落書きみたいな地図を拾った",
+    solo:{ leo:"この地図、記号が暗号みたいだ",
+           tierra:"落書きみたいな地図、拾っちゃった",
+           wayne:"変な地図拾ったよ",
+           romdo:"妙な地図が落ちててな" },
+    group:{ leo:"この地図、記号が暗号みたいだ。解読してみたくなるな",
+            tierra:"落書きみたいな地図、拾っちゃった。宝物の地図だったりして",
+            wayne:"変な地図拾ったよ。誰かのいたずら書きかもしれないけどね",
+            romdo:"妙な地図が落ちててな。子どもの遊びだろうが、ちょいと気になるな" } },
+  { id:"port_rumor", label:"港でちょっとした噂話を聞いた",
+    solo:{ leo:"港で新しい素材の噂を聞いた",
+           tierra:"港でちょっとした噂、聞いちゃった",
+           wayne:"港でおもしろい噂を聞いたよ",
+           romdo:"港で小耳に挟んだ話があってな" },
+    group:{ leo:"港で新しい素材の噂を聞いた。今度確かめに行こう",
+            tierra:"港でちょっとした噂、聞いちゃった。ここだけの話なんだけどね",
+            wayne:"港でおもしろい噂を聞いたよ。今度みんなに話すね",
+            romdo:"港で小耳に挟んだ話があってな。信憑性は五分五分だ" } },
+  { id:"near_miss", label:"何かにぶつかりそうになった",
+    solo:{ leo:"考え事してて、危うく荷車にぶつかりそうになった",
+           tierra:"曲がり角で人とぶつかりそうになったの",
+           wayne:"急いでたら、看板にぶつかりそうになったよ",
+           romdo:"考え事してたら壁にぶつかりかけた" },
+    group:{ leo:"考え事してて、危うく荷車にぶつかりそうになった。反省だ",
+            tierra:"曲がり角で人とぶつかりそうになったの。びっくりしたあ",
+            wayne:"急いでたら、看板にぶつかりそうになったよ。危ない危ない",
+            romdo:"考え事してたら壁にぶつかりかけた。柄にもねえ話だな" } },
+  { id:"good_smell", label:"どこからかいい匂いがしてきた",
+    solo:{ leo:"さっきからいい匂いがする。集中できないじゃないか",
+           tierra:"どこからかいい匂いがするね",
+           wayne:"この匂い、俺の得意料理だよ",
+           romdo:"いい匂いだな" },
+    group:{ leo:"さっきからいい匂いがする。集中できないじゃないか",
+            tierra:"どこからかいい匂いがするね。お腹すいてきちゃった",
+            wayne:"この匂い、俺の得意料理だよ。味見していく?",
+            romdo:"いい匂いだな。腹の虫が黙ってねえぞ" } },
+];
+
 /* ===================== 小さなヘルパ ===================== */
 function pk2(a, b){ return [a, b].sort().join("|"); }
+/* 会話のキー("leo|wayne" など)を、いつも同じ並び順にそろえる */
+function normalizeTalkKeys(){
+  [SCENARIO.talks.pair, SCENARIO.talks.trio, REL_TALKS].forEach(function(obj){
+    if (!obj || typeof obj !== "object") return;
+    Object.keys(obj).forEach(function(k){
+      const nk = String(k).split("|").sort().join("|");
+      if (nk === k) return;
+      if (Array.isArray(obj[nk]) && Array.isArray(obj[k])) obj[nk] = obj[nk].concat(obj[k]);
+      else if (obj[nk] && obj[k] && !Array.isArray(obj[k])) obj[nk] = Object.assign({}, obj[k], obj[nk]);
+      else if (!obj[nk]) obj[nk] = obj[k];
+      delete obj[k];
+    });
+  });
+}
 function pickOf(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function shuffleArr(arr){
   for (let i = arr.length-1; i > 0; i--){
@@ -661,6 +771,20 @@ function whereIsXY(x, y){
   }
   return "plaza";
 }
+/* 内蔵ハプニングの会話を組み立てる(AI未使用時・失敗時・12秒超過時のフォールバック) */
+function builtinHappeningScript(members, topic){
+  if (!topic) return [];
+  if (members.length <= 1){
+    const solo = members[0] && topic.solo[members[0].id];
+    return solo ? [[members[0].id, solo]] : [];
+  }
+  const lines = [];
+  members.slice(0, 4).forEach(function(c){
+    const t = topic.group[c.id];
+    if (t) lines.push([c.id, t]);
+  });
+  return lines;
+}
 
 /* =========================================================
    ゲームエンジン(純JS・Reactから独立)
@@ -669,6 +793,7 @@ function whereIsXY(x, y){
             canAI(), generateTalk(ctx) -> Promise<lines> }
    ========================================================= */
 function createEngine(canvas, hooks){
+  normalizeTalkKeys();
   const ctx = canvas.getContext("2d");
   const reduceMotion = !!hooks.reduceMotion;
   const MIN_PER_SEC = 3;
@@ -703,6 +828,9 @@ function createEngine(canvas, hooks){
     birthdays: JSON.parse(JSON.stringify(DEFAULT_BIRTHDAYS)),
     exp:null,           // 遠征 {members, kind, departH, returnH, phase, found, party, wpIdx}
     view:"island",      // "island" | "ruins"
+    happeningOn: hooks.happeningOn !== false,        // ⚙️設定「ハプニング ON/OFF」(既定ON)
+    happeningToday:null,                             // 今日のハプニング {time, topic, fired}
+    happeningFiredDay: hooks.happeningFiredDay || 0,  // 二重発生防止(セーブデータの新キー)
   };
   const lineQueue = [];
 
@@ -1010,6 +1138,12 @@ function createEngine(canvas, hooks){
       if (!ev || !ev.id) return;
       state.eventToday[ev.id] = Math.random() < (ev.chance == null ? 1 : ev.chance);
     });
+    // ❗ハプニングの抽選(1日のはじまりに一度だけ。遠征中の日は起きない)
+    state.happeningToday = null;
+    if (state.happeningOn && !state.exp && !storyExpToday && state.happeningFiredDay !== state.day
+        && Math.random() < HAPPENING_CHANCE){
+      state.happeningToday = { time: 8 + Math.random()*11, topic: pickOf(HAPPENING_TOPICS), fired:false };
+    }
   }
   function setupCalendarDay(){
     if (state.calEvent){
@@ -1222,6 +1356,56 @@ function createEngine(canvas, hooks){
     state.talk = { members: fixed.members, script: fixed.script, idx: 0, nextAt: now, pending: false, ai: false };
     fixed.members.forEach(function(c){ c.st = "talk"; });
   }
+
+  /* ---- ❗ハプニング(AIが起こす小さな出来事) ---- */
+  function buildHappeningContext(members, topic){
+    return {
+      topic: topic.label,
+      members: members.map(function(c){ return { id:c.id, name:c.name, style:AI_STYLE[c.id] || "" }; }),
+    };
+  }
+  function startHappeningTalk(members, topic){
+    members.forEach(function(c){ c.st = "talk"; });
+    const canAI = hooks.canAI && hooks.canAI() && hooks.generateHappening;
+    if (canAI){
+      const token = {};
+      state.talk = { members: members, script: null, idx: 0, nextAt: 0, pending: true, token: token,
+                     startedReal: Date.now(), ai: true, happening: true, topic: topic };
+      hooks.generateHappening(buildHappeningContext(members, topic)).then(function(lines){
+        if (state.talk && state.talk.token === token && state.talk.pending){
+          state.talk.script = lines;
+          state.talk.pending = false;
+          state.talk.nextAt = absMin();
+        }
+      }).catch(function(){
+        if (state.talk && state.talk.token === token && state.talk.pending){
+          state.talk.script = builtinHappeningScript(members, topic);
+          state.talk.pending = false;
+          state.talk.nextAt = absMin();
+        }
+      });
+    } else {
+      state.talk = { members: members, script: builtinHappeningScript(members, topic), idx: 0,
+                     nextAt: absMin(), pending: false, ai: true, happening: true, topic: topic };
+    }
+  }
+  function checkHappening(){
+    const hp = state.happeningToday;
+    if (!hp || hp.fired || state.talk) return;
+    if (hourNow() < hp.time) return;
+    const avail = chars.filter(function(c){ return !c.away && c.st === "idle"; });
+    if (!avail.length) return;
+    const byLoc = {};
+    avail.forEach(function(c){ (byLoc[c.locKey] = byLoc[c.locKey] || []).push(c); });
+    let members = [];
+    Object.keys(byLoc).forEach(function(k){ if (byLoc[k].length > members.length) members = byLoc[k]; });
+    hp.fired = true;
+    state.happeningFiredDay = state.day;
+    if (hooks.happeningFired) hooks.happeningFired(state.day);
+    addNote("❗ " + hp.topic.label);
+    startHappeningTalk(members.slice(0, 4), hp.topic);
+  }
+
   function bumpRelations(members){
     combosOf(members, 2).forEach(function(p){
       const key = pk2(p[0].id, p[1].id);
@@ -1243,10 +1427,14 @@ function createEngine(canvas, hooks){
     if (t.pending){
       // 待ち時間は「実時間」で判定(再生速度や回線の速さに左右されないように)
       if (Date.now() - (t.startedReal || 0) > 12000){
-        const fb = pickFixedScript(t.members);
-        t.script = fb ? fb.script : [];
+        if (t.happening){
+          t.script = builtinHappeningScript(t.members, t.topic);
+        } else {
+          const fb = pickFixedScript(t.members);
+          t.script = fb ? fb.script : [];
+          t.ai = false;
+        }
         t.pending = false;
-        t.ai = false;
         t.nextAt = absMin();
       }
       return;
@@ -1254,7 +1442,7 @@ function createEngine(canvas, hooks){
     if (absMin() < t.nextAt) return;
     if (t.idx >= t.script.length){
       t.members.forEach(function(c){ c.st = "idle"; c.talkCd = absMin() + 90; });
-      if (t.script.length) bumpRelations(t.members);
+      if (!t.happening && t.script.length) bumpRelations(t.members);
       if (t.spoken && t.spoken.length && hooks.talkLog){
         const h = Math.floor(state.min/60)%24, m = Math.floor(state.min%60);
         hooks.talkLog({
@@ -1950,6 +2138,7 @@ function createEngine(canvas, hooks){
       if (Math.floor(state.min) !== before){
         tryConversation();
         checkEvents();
+        checkHappening();
       }
       stepConversation();
       stepQueue();
@@ -2019,6 +2208,7 @@ function createEngine(canvas, hooks){
     setPaused: function(v){ state.paused = v; },
     setSpeed: function(v){ state.speed = v; },
     setView: function(v){ state.view = v; },
+    setHappeningOn: function(v){ state.happeningOn = !!v; },
     setRels: function(r){ if (r && typeof r === "object") state.rels = r; },
     setBirthdays: function(b){
       if (!b || typeof b !== "object") return;
@@ -2115,6 +2305,25 @@ function buildTalkPrompt(ctx){
     "・各キャラの口調を厳守。ティエラは敬語を使わない。ウェインは「〜だぜ」を使わない。",
     "・日常の何気ない、少し微笑ましい会話にする。深刻にしない。",
     "・次のJSONだけを出力: {\"lines\":[[\"id\",\"セリフ\"],[\"id\",\"セリフ\"]]}",
+  ].join("\n");
+}
+
+function buildHappeningPrompt(ctx){
+  const sheets = ctx.members.map(function(m){
+    return "- " + m.name + "(id: " + m.id + "): 口調: " + m.style;
+  }).join("\n");
+  const n = ctx.members.length;
+  const names = ctx.members.map(function(m){ return m.name; }).join("、");
+  return [
+    "漫画『ファルダゴ乾杯日和』の、ちょっとしたハプニング(予想外の小さな出来事)の短い会話を書いてください。",
+    "", "【お題】" + ctx.topic,
+    "", "【その場にいる" + n + "人】", sheets,
+    "", "【ルール】",
+    n === 1 ? "・1〜2行のひとりごと。1行は40字以内。" : "・2〜5行。1行は40字以内。",
+    n === 1 ? "・話者は必ず上記のidを使う。" : "・話者は必ず上記のidを使う。" + names + "の中から話す(全員が話さなくてもよい)。",
+    "・各キャラの口調を厳守。ティエラは敬語を使わない。ウェインは「〜だぜ」を使わない。",
+    "・決まったイベント以外の、日常のちょっとした出来事として書く。お金やアイテムの増減には触れない。深刻にしない。",
+    "・次のJSON配列だけを出力: [{\"who\":\"id\",\"text\":\"セリフ\"}]",
   ].join("\n");
 }
 
@@ -2225,6 +2434,84 @@ function lsDel(key){
 }
 
 /* =========================================================
+   シナリオの差し替え(シナリオエディタで作ったファイル)
+   ※ 中身を入れ替えるだけなので、遊び方や進み具合は変わりません
+   ========================================================= */
+function applyScenarioPack(p){
+  if (!p || typeof p !== "object") return false;
+  try{
+    if (p.chars){
+      CHARS_DEF.forEach(function(c){
+        var d = p.chars[c.id];
+        if (!d) return;
+        if (d.meta) c.meta = d.meta;
+        if (d.persona) c.persona = d.persona;
+        if (d.aiStyle) AI_STYLE[c.id] = d.aiStyle;
+      });
+    }
+    if (p.locNames){
+      Object.keys(p.locNames).forEach(function(k){
+        if (LOCS[k] && p.locNames[k]) LOCS[k].name = p.locNames[k];
+      });
+    }
+    if (p.charLines) SCENARIO.charLines = p.charLines;
+    if (p.talks) SCENARIO.talks = {
+      pair: p.talks.pair || {}, trio: p.talks.trio || {}, quad: p.talks.quad || [],
+    };
+    if (p.special){
+      SCENARIO.special = {
+        kanpai: p.special.kanpai || SCENARIO.special.kanpai,
+        nightSpecials: (p.special.nightSpecials || []).map(function(n){
+          return Object.assign({}, n, {
+            visits: Array.isArray(n.visits) ? n.visits : [],
+            soloLines: Array.isArray(n.soloLines) ? n.soloLines : [],
+          });
+        }),
+      };
+    }
+    if (Array.isArray(p.events)) SCENARIO.events = p.events;
+    if (p.relTalks){
+      Object.keys(REL_TALKS).forEach(function(k){ delete REL_TALKS[k]; });
+      Object.keys(p.relTalks).forEach(function(k){ REL_TALKS[k] = p.relTalks[k]; });
+    }
+    if (Array.isArray(p.stories)){
+      STORY_ARCS.length = 0;
+      p.stories.forEach(function(a){ STORY_ARCS.push(a); });
+    }
+    if (Array.isArray(p.calendar)){
+      CAL_EVENTS.length = 0;
+      p.calendar.forEach(function(c){ CAL_EVENTS.push(c); });
+    }
+    if (p.birthdays){
+      Object.keys(p.birthdays).forEach(function(id){
+        var b = p.birthdays[id];
+        if (DEFAULT_BIRTHDAYS[id] && b && SEASONS.indexOf(b.s) >= 0) DEFAULT_BIRTHDAYS[id] = { s:b.s, d:b.d };
+      });
+    }
+    if (Array.isArray(p.namedMobs)){
+      NAMED_MOBS.length = 0;
+      p.namedMobs.forEach(function(m){ NAMED_MOBS.push(m); });
+    }
+    if (Array.isArray(p.mobs) && p.mobs.length){
+      MOB_DEFS.length = 0;
+      p.mobs.forEach(function(m){ MOB_DEFS.push(m); });
+    }
+    if (p.ruinLines){
+      Object.keys(p.ruinLines).forEach(function(k){
+        if (Array.isArray(p.ruinLines[k]) && p.ruinLines[k].length) RUIN_LINES[k] = p.ruinLines[k];
+      });
+    }
+    return true;
+  } catch(e){ return false; }
+}
+function scenarioSummary(p){
+  if (!p) return "";
+  var n = function(v){ return Array.isArray(v) ? v.length : 0; };
+  var pairs = p.talks && p.talks.pair ? Object.keys(p.talks.pair).length : 0;
+  return "会話 " + pairs + "組 ・ イベント " + n(p.events) + " ・ ものがたり " + n(p.stories) + " ・ 行事 " + n(p.calendar);
+}
+
+/* =========================================================
    AI接続(Gemini / Claude。キーはこの端末の中だけに保存)
    ========================================================= */
 var AI_PRESETS = {
@@ -2324,7 +2611,8 @@ var app = {
   snap: { day:1, clock:"06:00", phase:"朝", season:"春", seasonDay:1, weather:"晴れ",
           festival:false, expAway:false, view:"island", calLabel:"", storyChip:"", chips:[] },
   aiOn: false, soundOn: false, paused: false, speed: 1,
-  aiFails: 0, aiTest: "",
+  happeningOn: true,
+  aiFails: 0, aiTest: "", scenario: null, scnMsg: "",
 };
 var engine = null, sound = null;
 
@@ -2368,6 +2656,22 @@ async function aiGenerateTalk(ctx){
     }
     throw err;
   }
+}
+async function aiGenerateHappening(ctx){
+  var prompt = "あなたは漫画『ファルダゴ乾杯日和』の脚本家です。指定されたJSON形式のみで出力し、前置き・解説・コードブロック記号は一切書かないこと。\n\n"
+             + buildHappeningPrompt(ctx);
+  var text = await callAI(prompt, 9000);
+  var clean = text.replace(/```json|```/g, "").trim();
+  var s = clean.indexOf("["), e = clean.lastIndexOf("]");
+  var arr = JSON.parse(s >= 0 && e > s ? clean.slice(s, e + 1) : clean);
+  if (!Array.isArray(arr)) throw new Error("形式が不正です");
+  var ids = ctx.members.map(function(m){ return m.id; });
+  var lines = arr
+    .filter(function(l){ return l && ids.indexOf(l.who) >= 0 && typeof l.text === "string" && l.text.trim(); })
+    .slice(0, Math.max(ctx.members.length, 2) + 3)
+    .map(function(l){ return [l.who, l.text.trim().slice(0, 60)]; });
+  if (!lines.length) throw new Error("セリフを取り出せませんでした");
+  return lines;
 }
 async function aiGenerateDiary(entry){
   try{
@@ -2421,6 +2725,45 @@ function readAndShrink(file, cb){
     img.src = String(r.result);
   };
   r.readAsDataURL(file);
+}
+
+function restartForScenario(){
+  if (window.location && typeof window.location.reload === "function"){
+    window.location.reload();
+    return;
+  }
+  renderSettings();
+}
+function loadScenarioFile(file){
+  var r = new FileReader();
+  r.onload = function(){
+    var pack = null;
+    try{ pack = JSON.parse(String(r.result)); }
+    catch(e){ app.scnMsg = "このファイルは読み込めませんでした。シナリオ.json を選んでください。"; renderSettings(); return; }
+    if (!pack || (!pack.charLines && !pack.talks && !pack.events)){
+      app.scnMsg = "シナリオの中身が見つかりませんでした。シナリオエディタで書き出したファイルを選んでください。";
+      renderSettings();
+      return;
+    }
+    if (!applyScenarioPack(pack)){
+      app.scnMsg = "このシナリオは読み込めませんでした。";
+      renderSettings();
+      return;
+    }
+    lsSet("scenario", pack);
+    if (pack.birthdays) lsSet("birthdays", JSON.parse(JSON.stringify(DEFAULT_BIRTHDAYS)));
+    app.scenario = pack;
+    app.scnMsg = "";
+    restartForScenario();
+  };
+  r.readAsText(file);
+}
+function clearScenario(){
+  if (!window.confirm("読み込んだシナリオをやめて、はじめのシナリオに戻しますか?")) return;
+  lsDel("scenario");
+  lsDel("birthdays");
+  app.scenario = null;
+  restartForScenario();
 }
 
 /* =========================================================
@@ -2632,6 +2975,23 @@ function renderSettings(){
   }
   h += '</div>';
 
+  h += '<div class="card"><h3>❗ ハプニング</h3>';
+  h += '<p class="hint">1日のうち低い確率で、AIが小さな出来事(誰かが妙な物を拾う、など)の短い会話を起こします。AIが使えないときは、内蔵の会話に切り替わります。</p>';
+  h += '<button class="btn' + (app.happeningOn ? " on-ai" : "") + '" data-act="happening">❗ ハプニング ' + (app.happeningOn ? "ON" : "OFF") + '</button>';
+  h += '</div>';
+
+  h += '<div class="card"><h3>📜 シナリオ</h3>';
+  h += '<p class="hint">シナリオエディタで作ったファイルを読み込むと、セリフ・イベント・ものがたり・年中行事などを丸ごと差し替えられます。進み具合や関係性はそのままです。</p>';
+  if (app.scenario){
+    h += '<p class="ok">✅ 読み込み済み(' + esc(scenarioSummary(app.scenario)) + ')</p>';
+  } else {
+    h += '<p class="hint">いまは、はじめから入っているシナリオで遊んでいます。</p>';
+  }
+  if (app.scnMsg) h += '<p class="ng">❌ ' + esc(app.scnMsg) + '</p>';
+  h += '<div class="row"><label class="btn primary file">シナリオを読み込む<input type="file" accept=".json,application/json" data-scn hidden></label>';
+  if (app.scenario) h += '<button class="btn danger" data-act="clearScenario">はじめのシナリオに戻す</button>';
+  h += '</div></div>';
+
   h += '<div class="card"><h3>🎂 誕生日</h3>';
   h += '<p class="hint">誕生日の朝はお知らせ、夜はみんなでお祝いになります。1季節は' + SEASON_LEN + '日、' + SEASON_LEN + '日目は祭りの日です。</p>';
   CHARS_DEF.forEach(function(c){
@@ -2723,6 +3083,13 @@ function bindSettings(){
       lsSet("birthdays", app.birthdays);
     });
   });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scn]"), function(inp){
+    inp.addEventListener("change", function(){
+      var f = inp.files && inp.files[0];
+      inp.value = "";
+      if (f) loadScenarioFile(f);
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-pt]"), function(inp){
     inp.addEventListener("change", function(){
       var id = inp.getAttribute("data-pt");
@@ -2769,7 +3136,7 @@ async function clearAll(){
   app.story = { activeId:null, chapter:0, done:[] };
   app.birthdays = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAYS));
   app.selected = null;
-  ["talks","favorites","quotes","digests","relationships","story","birthdays","day"].forEach(lsDel);
+  ["talks","favorites","quotes","digests","relationships","story","birthdays","day","happening-day"].forEach(lsDel);
   if (engine) engine.resetAll();
   renderCharPanel();
   renderTabBody();
@@ -2794,6 +3161,7 @@ function onTap(e){
     }
   }
   else if (act === "clearAll") clearAll();
+  else if (act === "clearScenario") clearScenario();
   else if (act === "rmPortrait"){
     app.portraits[v] = "";
     lsDel("portrait-" + v);
@@ -2807,6 +3175,12 @@ function onTap(e){
   else if (act === "speed"){ app.speed = parseInt(v, 10); engine.setSpeed(app.speed); renderControls(); }
   else if (act === "view"){ engine.setView(app.snap.view === "ruins" ? "island" : "ruins"); }
   else if (act === "sound") toggleSound();
+  else if (act === "happening"){
+    app.happeningOn = !app.happeningOn;
+    lsSet("happening-on", app.happeningOn);
+    if (engine) engine.setHappeningOn(app.happeningOn);
+    renderSettings();
+  }
   else if (act === "ai"){
     if (!aiReady()){ setTab("settings"); pushSysLog("✨ AIを使うには、設定でAPIキーを登録してください"); return; }
     app.aiOn = !app.aiOn;
@@ -2828,6 +3202,11 @@ function boot(){
   var canvas = $("cv");
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // 読み込み済みのシナリオがあれば、いちばん先に反映する
+  var scn = lsGet("scenario");
+  if (scn && applyScenarioPack(scn)) app.scenario = scn;
+  app.birthdays = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAYS));
+
   // 保存データの読み込み
   var saved = {
     rels: lsGet("relationships"),
@@ -2838,12 +3217,15 @@ function boot(){
     favorites: lsGet("favorites"),
     quotes: lsGet("quotes"),
     day: lsGet("day"),
+    happeningOn: lsGet("happening-on"),
+    happeningDay: lsGet("happening-day"),
   };
   if (Array.isArray(saved.digests)) app.digests = saved.digests;
   if (Array.isArray(saved.talks)) app.talks = saved.talks;
   if (Array.isArray(saved.favorites)) app.favorites = saved.favorites;
   if (Array.isArray(saved.quotes)) app.quotes = saved.quotes;
   if (saved.birthdays) app.birthdays = Object.assign(app.birthdays, saved.birthdays);
+  app.happeningOn = saved.happeningOn === null ? true : !!saved.happeningOn;
   CHARS_DEF.forEach(function(c){
     var p = lsGet("portrait-" + c.id);
     if (typeof p === "string" && p) app.portraits[c.id] = p;
@@ -2857,6 +3239,10 @@ function boot(){
     getSelected: function(){ return app.selected; },
     canAI: function(){ return app.aiOn && aiReady(); },
     generateTalk: aiGenerateTalk,
+    generateHappening: aiGenerateHappening,
+    happeningOn: app.happeningOn,
+    happeningFiredDay: typeof saved.happeningDay === "number" ? saved.happeningDay : 0,
+    happeningFired: function(day){ lsSet("happening-day", day); },
     log: function(entry){
       app.logs = [entry].concat(app.logs).slice(0, 60);
       if (app.tab === "log") renderTabBody();
