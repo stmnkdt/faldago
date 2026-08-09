@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シナリオエディタ — ファルダゴ乾杯日和</title>
+<meta name="theme-color" content="#EAD8AC">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23EAD8AC'/><path d='M16 44h32M22 20h20l-3 18H25z' stroke='%23C96F4A' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sand:#EAD8AC; --cream:#FDF6E6; --paper:#FFF6E0;
+  --terra:#C96F4A; --terra-dk:#A8532F; --sea:#3E9DB0; --gold:#E4B54C;
+  --olive:#7C8A4F; --ink:#4A3A28; --mute:#8A7A65; --line:#E6D3A8;
+  --teal:#2F8C86; --plum:#7A5B9B;
+  --font:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--sand);color:var(--ink);font-family:var(--font);font-weight:500;-webkit-text-size-adjust:100%;}
+.wrap{max-width:920px;margin:0 auto;padding:0 12px 60px;}
+a{color:var(--sea);}
+
+.garland{display:flex;justify-content:center;gap:4px;padding:10px 0 2px;}
+.garland i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:13px solid var(--terra);opacity:.9;}
+.garland i:nth-child(4n+2){border-top-color:var(--sea);}
+.garland i:nth-child(4n+3){border-top-color:var(--gold);}
+.garland i:nth-child(4n+4){border-top-color:var(--olive);}
+
+header{text-align:center;padding:2px 0 10px;}
+header h1{margin:0;font-size:23px;font-weight:900;color:var(--terra-dk);letter-spacing:.05em;}
+header p{margin:3px 0 0;font-size:12px;color:var(--mute);line-height:1.7;}
+
+.toolbar{
+  position:sticky;top:0;z-index:30;background:var(--cream);
+  border:2px solid var(--line);border-radius:16px;padding:9px 10px;margin-bottom:8px;
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  box-shadow:0 2px 0 rgba(150,112,63,.12);
+}
+.toolbar .grow{flex:1;}
+.state{font-size:11px;color:var(--mute);}
+.state.saved{color:#2E7D57;font-weight:700;}
+
+nav#tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+nav#tabs button{
+  border:2px solid var(--line);background:var(--cream);color:#5E4A31;border-radius:13px;
+  padding:8px 11px;font-size:12px;font-weight:700;font-family:var(--font);cursor:pointer;
+}
+nav#tabs button.on{background:var(--terra);border-color:var(--terra);color:#fff;}
+
+.btn{
+  font-family:var(--font);font-size:12px;font-weight:700;
+  border:2px solid var(--line);background:#F5E7C6;color:#5E4A31;
+  border-radius:12px;padding:7px 12px;cursor:pointer;
+}
+.btn:active{transform:translateY(1px);}
+.btn.primary{background:var(--terra);border-color:var(--terra);color:#fff;}
+.btn.sea{background:var(--sea);border-color:var(--sea);color:#fff;}
+.btn.danger{background:#F7DEDA;border-color:#EBC3BC;color:#A8402F;}
+.btn.file{display:inline-block;}
+.mini{
+  border:1px solid var(--line);background:#fff;color:#5E4A31;border-radius:9px;
+  padding:4px 9px;font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer;
+}
+.mini.danger{color:#A8402F;border-color:#EBC3BC;}
+.mini.add{background:#EDF3DE;border-color:#CFDCB2;color:#4C6127;}
+.btn:focus-visible,.mini:focus-visible,nav#tabs button:focus-visible,
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sea);outline-offset:2px;}
+
+section.pane{display:none;}
+section.pane.on{display:block;}
+.lead{font-size:12px;color:var(--mute);line-height:1.8;margin:0 0 10px;}
+
+.card{background:var(--cream);border:2px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px;}
+.card > h3{margin:0 0 6px;font-size:15px;font-weight:900;}
+.card.char{border-left:8px solid var(--sea);}
+.card.convo{border-left:8px solid var(--gold);}
+.card.night{border-left:8px solid var(--olive);}
+.card.event{border-left:8px solid var(--sea);}
+.card.arc{border-left:8px solid var(--plum);}
+.card.cal{border-left:8px solid #8FAF5A;}
+.card.mob{border-left:8px solid var(--terra);}
+.sub{background:#FBF3E0;border:2px dashed #D9C595;border-radius:12px;padding:9px 10px;margin:8px 0;}
+.sub > h4{margin:0 0 6px;font-size:12px;font-weight:900;color:#6B5333;}
+
+label.fld{display:block;font-size:11px;font-weight:700;color:var(--mute);margin:9px 0 3px;}
+input[type=text],input[type=number],input[type=time],select,textarea{
+  width:100%;font-family:var(--font);font-size:13px;color:var(--ink);
+  border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;
+}
+textarea{min-height:74px;resize:vertical;line-height:1.7;}
+select{appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;padding-right:30px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+.row.tight{margin-top:4px;}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.head h3{margin:0;}
+
+.linerow{display:flex;gap:5px;align-items:center;margin-bottom:5px;}
+.linerow select{flex:0 0 108px;}
+.linerow input[type=text]{flex:1;min-width:0;}
+.linerow input[type=number]{flex:0 0 74px;}
+.script{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px;margin-bottom:7px;}
+.script .shead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;}
+.script .snum{font-size:11px;font-weight:700;color:var(--mute);}
+
+.checks{display:flex;flex-wrap:wrap;gap:10px;padding:3px 0;}
+.checks label{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;}
+.checks input{width:16px;height:16px;accent-color:var(--terra);}
+.hint{font-size:11px;color:var(--mute);line-height:1.7;margin:5px 0;}
+.warn{font-size:12px;font-weight:700;color:#A8402F;background:#FBEAE6;border:2px solid #EBC3BC;border-radius:12px;padding:9px 11px;margin:8px 0;}
+.okmsg{font-size:12px;font-weight:700;color:#2E7D57;background:#E4F2E8;border:2px solid #BFDFCB;border-radius:12px;padding:9px 11px;margin:8px 0;}
+.pairname{font-size:13px;font-weight:900;color:var(--terra-dk);}
+.foot{text-align:center;font-size:11px;color:var(--mute);margin-top:18px;line-height:1.9;}
+
+@media (max-width:560px){
+  .grid2,.grid3{grid-template-columns:1fr;}
+  .linerow{flex-wrap:wrap;}
+  .linerow select{flex:0 0 96px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <header>
+    <h1>シナリオエディタ</h1>
+    <p>ファルダゴ乾杯日和のセリフとできごとを書き換えます。<br>書き出したファイルを、ゲームの ⚙️設定 →「シナリオを読み込む」から取り込んでください。</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn primary" id="exportBtn">💾 シナリオを書き出す</button>
+    <label class="btn file">📂 ファイルから読み込む<input type="file" id="loadFile" accept=".json,application/json" hidden></label>
+    <button class="btn danger" id="resetBtn">最初の内容に戻す</button>
+    <span class="grow"></span>
+    <span class="state" id="state">はじめの内容を読み込みました</span>
+  </div>
+
+  <nav id="tabs"></nav>
+  <div id="msg"></div>
+  <main id="panes"></main>
+
+  <p class="foot">書き出すファイル名は <b>シナリオ.json</b> です 🍊<br>ゲーム側で読み込むと、次に開いたときもその内容で遊べます</p>
+</div>
+<script>
+/* =========================================================
+   ファルダゴ乾杯日和 — シナリオエディタ
+   下の既定データは、ゲーム本体(index.html)と同じ内容です。
+   編集して「シナリオを書き出す」→ ゲームの ⚙️設定 から読み込みます。
+   ========================================================= */
+
+const W = 960, H = 680;
+
+const LOCS = {
+  workshop:{ name:"レオの魔導具工房", x:40,  y:66,  w:220, h:158, indoor:true,  floor:"#EFE2CB", wall:"#B98D5A", bed:{x:70, y:96} },
+  diner:   { name:"食堂(ウェインの実家)", x:392, y:36,  w:186, h:140, indoor:true,  floor:"#F3E4C6", wall:"#B06A44", bed:{x:548, y:66} },
+  shop:    { name:"ティエラの装飾品店", x:706, y:66,  w:212, h:150, indoor:true,  floor:"#F5E7D2", wall:"#C08A9A", bed:{x:888, y:96} },
+  bureau:  { name:"遺跡管理局", x:44,  y:344, w:206, h:150, indoor:true,  floor:"#E9E3CF", wall:"#7C8A4F", bed:null },
+  guild:   { name:"ギルド連合本部", x:712, y:340, w:206, h:158, indoor:true,  floor:"#EDE0C4", wall:"#8A6B4C", bed:{x:888, y:472} },
+  common:  { name:"共用スペース", x:388, y:432, w:200, h:148, indoor:true,  floor:"#F8ECD2", wall:"#C96F4A", bed:null },
+  plaza:   { name:"広場", x:306, y:226, w:352, h:158, indoor:false },
+  port:    { name:"港", x:120, y:560, w:230, h:56, indoor:false },
+};
+
+const CHARS_DEF = [
+  { id:"leo", name:"レオ", meta:"20代前半・魔導具エンジニア",
+    persona:"知識欲のかたまりの魔導具エンジニア。頭は切れるが、たまに一人で突っ走る。没頭すると寝食を忘れる。実はビビり。",
+    hair:"#BFE4EF", hairEdge:"#8FC4D8", skin:"#FFE3C8", outfit:"#5B7FB5", eye:"#3F8A57",
+    home:"workshop", work:"workshop" },
+  { id:"tierra", name:"ティエラ", meta:"10代後半・装飾品店の店主(代理)",
+    persona:"おっとり見えて肝が据わった装飾品店の看板娘。倒れたおばあちゃんに代わって、最近ファルダゴへ。好奇心旺盛。",
+    hair:"#F4A24C", hairEdge:"#D97F2E", skin:"#FFE9D2", outfit:"#E8798A", eye:"#45B8C8",
+    home:"shop", work:"shop" },
+  { id:"wayne", name:"ウェイン", meta:"20代前半・遺跡管理局 職員",
+    persona:"楽天的で陽気な遺跡管理局員。実家は食堂で料理上手(食材はときどき謎)。元冒険者で、腕はかなり立つ。",
+    hair:"#F3D36B", hairEdge:"#D9B23F", skin:"#FFE3C8", outfit:"#9A7040", eye:"#D08030",
+    home:"diner", work:"bureau" },
+  { id:"romdo", name:"ロムド", meta:"20代前半・ギルド連合本部 職員",
+    persona:"ギルド連合本部の兄貴肌。口は悪いが面倒見がよく、島じゅうに顔が利く。",
+    hair:"#2E2438", hairEdge:"#1F1828", skin:"#B5875F", outfit:"#7A6A55", eye:"#8A4A3F",
+    wrap:"#6E7F58",
+    home:"guild", work:"guild" },
+];
+
+/* AI会話用の口調シート */
+const AI_STYLE = {
+  leo: "一人称は「俺」。理屈っぽく早口だが、照れると口ごもる(「べ、別に…」)。実はビビりで、ロムドの前では少し弱気。",
+  tierra: "一人称は「私」。誰に対しても敬語を使わず「〜だよ」「〜だね」。おっとりした話し方だが芯は強い。",
+  wayne: "一人称は「俺」。「〜だよ」「〜だね」の柔らかい口調(「〜だぜ」は絶対に使わない)。陽気で世話焼き。料理の話が好き。",
+  romdo: "一人称は「俺」。「〜だろ」「〜しろよ」など言葉は粗いが、根は優しい兄貴肌。",
+};
+
+/* ===================== シナリオ(固定セリフ) ===================== */
+const SCENARIO = {
+  charLines: {
+    leo: {
+      work: ["この回路、もっと軽量化できるはずだ…","閃いた!!俺は天才かもしれない","補給は後回しでいい","冒険者の声、設計に反映しないとな"],
+      idle: ["…今、変な物音しなかった?","新しい素材、入荷してないかな","潮風は精密機器の敵なんだよな…"],
+      dinner: ["腹減った…","今日の飯はなんだ?"],
+    },
+    tierra: {
+      work: ["いらっしゃいませ〜","この石、遺跡島のものかしら","おばあちゃんの帳簿、読み解けてきたわ","飾り紐、もう少し仕入れようかな"],
+      idle: ["ファルダゴの風、気持ちいい…","あの露店、気になる…!","冒険者さんのお話、面白いなあ"],
+      dinner: ["いただきます!","この時間、好きだなあ"],
+    },
+    wayne: {
+      work: ["今日の巡回はこのルートだよ","無茶する冒険者が多くて困るなあ","装備チェックはちゃんとしてね","夜ごはん、何作ろうかな"],
+      idle: ["いい匂いがする!","ちょっと寄り道してこ","平和が一番だよねえ"],
+      dinner: ["はい、あつあつだよ","おかわりあるからね"],
+    },
+    romdo: {
+      work: ["このクエスト、報酬が見合ってねえな。差し戻しだ","次!依頼の受付はこっちだ","商人ギルドと調整しとくか","書類は溜める前に片せ、俺"],
+      idle: ["あいつら、元気にしてるか見に行くか","ん、いい風だ","顔つなぎも仕事のうちだ"],
+      dinner: ["今日も集まったな","こぼすなよ"],
+    },
+  },
+  talks: {
+    pair: {
+      "leo|tierra": [
+        [["tierra","レオ、それ何を作ってるの?"],["leo","聞いて驚け!片手で灯りと地図が出る魔導具だ"],["tierra","わあ、冒険者さんが喜びそうだね!"]],
+        [["leo","ティエラの店の石、研究に貸してくれない?"],["tierra","ふふ、壊さないなら良いよ"]],
+        [["tierra","工房の灯り、昨日も遅くまでついてたね"],["leo","み、見てたのか…"]],
+      ],
+      "leo|wayne": [
+        [["wayne","レオ、昨日も徹夜だったでしょ"],["leo","な、なんで分かるんだよ"],["wayne","顔に書いてあるよ。ごはん食べな"]],
+        [["leo","この新型、管理局でテストさせてくれ!"],["wayne","良いけど、爆発しないやつにしてよ?"]],
+        [["wayne","今夜は煮込みにするよ"],["leo","肉の出どころだけ教えてくれ…頼む…"]],
+      ],
+      "leo|romdo": [
+        [["romdo","レオ、無茶してねえだろうな"],["leo","し、してない…です"],["romdo","敬語になってんぞ"]],
+        [["romdo","お前の魔導具、ギルドで評判いいぞ"],["leo","!…そ、そうか。ふふん"]],
+      ],
+      "tierra|wayne": [
+        [["wayne","新作の煮込み、味見してみない?"],["tierra","…この紫色のお肉、なあに?"],["wayne","聞かない方が美味しく食べられるよ"]],
+        [["tierra","ウェインは昔、冒険者だったんだよね"],["wayne","うん、まあね。今は支える側が性に合ってるんだ"]],
+      ],
+      "romdo|tierra": [
+        [["romdo","店はどうだ。困りごとがあれば言え"],["tierra","うん!みんな親切にしてくれるよ"],["romdo","そうか。何かあれば俺の顔を使え"]],
+        [["tierra","ロムドって、本当に顔が広いんだね"],["romdo","まあな。この島は人の縁でできてんだ"]],
+      ],
+      "romdo|wayne": [
+        [["romdo","例の遺跡の報告書、回しといたぞ"],["wayne","助かるよ。今度なんか奢るね"],["romdo","魔獣肉以外にしろよ"]],
+        [["wayne","最近、島が平和で良いねえ"],["romdo","お前がそう言うと、なんか起きそうで怖えな"]],
+      ],
+    },
+    trio: {
+      "leo|tierra|wayne": [
+        [["tierra","あれ、ロムドは?"],["wayne","本部の仕事が長引いてるみたいだよ"],["leo","あとで差し入れでも持っていくか"]],
+      ],
+      "romdo|tierra|wayne": [
+        [["romdo","レオのやつ、また工房か"],["wayne","ふふ、あとで様子を見てくるよ"],["tierra","ごはん、取っておいてあげようね"]],
+      ],
+      "leo|romdo|tierra": [
+        [["romdo","ウェインがいないと、食卓が静かだな"],["tierra","早く帰ってこないかな"],["leo","…あいつの飯が食いたい、とかじゃないからな"]],
+      ],
+    },
+    quad: [
+      [["wayne","今日もたくさん作ったよ"],["romdo","相変わらず量がおかしいだろ"],["tierra","私、おかわりする!"],["leo","…じゃあ俺も"]],
+      [["romdo","そういや、来週は市が立つらしいぞ"],["tierra","えっ、行きたい!"],["wayne","じゃあみんなで行こうよ"],["leo","人混みか…まあ、付き合う"]],
+    ],
+  },
+  special: {
+    kanpai: { say:"乾杯!!", logAll:"🍻 4人そろって乾杯!今日もいい日だ", logSome:"🍻 今日は3人で乾杯" },
+    nightSpecials: [
+      { label:"レオの没頭デー", chance:0.3, absentee:"leo", stayAt:"workshop",
+        morningLog:"レオの工房から、朝までカタカタと音がしていたらしい…",
+        kanpaiLog:"🍻 3人で乾杯。(レオは工房にこもっている…)",
+        actionText:"工房にこもって没頭中…", moodText:"集中モード(周りが見えていない)",
+        soloLines:["この構造…いける、いけるぞ…!","あと少し、あと少しだけ…","…もう夜?さっき朝だった気がするんだけどな"],
+        visits:[
+          { visitor:"wayne", time:20.5, log:"ウェインが、工房にこもるレオへ差し入れを持って行った",
+            lines:[["wayne","差し入れ。ちゃんと食べなよ、レオ"],["leo","わ、悪い…助かる"]] },
+        ] },
+    ],
+  },
+  events: [
+    { id:"mystery_meat", chance:0.35, time:[19.4,21], where:"common", need:["wayne","romdo"], requireKanpai:true,
+      lines:[["wayne","今日は特製・魔獣スジ肉の煮込みだよ!",0],["romdo","おい、この肉なんだ",8],["tierra","(…意外とおいしい)",16],["leo","俺はスープだけで…",24]],
+      log:"ウェインが謎の魔獣肉料理をふるまった。ロムドが遠い目をしている…" },
+    { id:"omoide_banashi", chance:0.25, time:[19.6,21], where:"common", need:["romdo","leo"], requireKanpai:true,
+      lines:[["romdo","そういや、レオのガキの頃はなあ…",0],["leo","や、やめろって!その話は!",7],["tierra","えっ、聞きたい聞きたい!",14],["wayne","あはは、いいねえ",20]],
+      log:"夜ごはんの席で、レオの子どもの頃の話が暴露されそうになった" },
+    { id:"festival_yatai", chance:1, festivalOnly:true, time:[19.3,21], where:"plaza", needAny:3, requireKanpai:true,
+      lines:[["tierra","屋台がいっぱいだよ!",0],["wayne","あっちの串焼き、おいしそうだね",7],["romdo","はぐれるなよ",14],["leo","(ひ、人混みだ…)",20]],
+      log:"みんなで屋台めぐりをした" },
+  ],
+};
+
+/* 関係性が深まると解放される会話 */
+const REL_TALKS = {
+  "leo|tierra": {
+    s2: [[["tierra","レオの説明、最近わかるようになってきたよ"],["leo","ティエラの飲み込みが早いんだ"]]],
+    s3: [[["leo","…この新作、最初にティエラに見せたくてさ"],["tierra","!うん、見せて見せて!"]]],
+  },
+  "leo|wayne": {
+    s2: [[["wayne","はい、夜食。どうせ食べてないでしょ"],["leo","…なんでいつも分かるんだよ"],["wayne","長い付き合いになってきたからね"]]],
+    s3: [[["leo","ウェインがいると、なんか安心するんだよな"],["wayne","ふふ、それ本人に言っちゃう?"],["leo","い、今のなし!"]]],
+  },
+  "leo|romdo": {
+    s2: [[["romdo","レオ、今日は顔色いいな"],["leo","ロムドのおかげで生活リズムが…ちょっとだけ"]]],
+    s3: [[["romdo","お前の魔導具に、俺の仕事は何度も助けられてる"],["leo","…!俺、もっとすごいの作るから"]]],
+  },
+  "tierra|wayne": {
+    s2: [[["tierra","ウェインの料理、おばあちゃんの味に少し似てるんだ"],["wayne","それ、最高の褒め言葉だね"]]],
+    s3: [[["wayne","ティエラは、もうすっかりファルダゴの子だね"],["tierra","えへへ、みんなのおかげだよ"]]],
+  },
+  "romdo|tierra": {
+    s2: [[["romdo","困りごとはないか…って、もう聞き飽きたか"],["tierra","ううん。いつもありがとう、ロムド"]]],
+    s3: [[["tierra","ロムドって、島のお兄ちゃんみたいだね"],["romdo","…悪くねえな、それも"]]],
+  },
+  "romdo|wayne": {
+    s2: [[["romdo","昔のお前なら、もっと無茶してた"],["wayne","今は守りたいものが増えたからね"]]],
+    s3: [[["wayne","ロムドとなら、どんな厄介ごとも何とかなる気がするよ"],["romdo","おう。任せとけ"]]],
+  },
+};
+function relStage(pts){ return pts >= 7 ? 3 : pts >= 3 ? 2 : 1; }
+function relStageLabel(pts){ return pts >= 7 ? "相棒" : pts >= 3 ? "気心知れた" : "なじみ"; }
+
+/* 来客(モブ冒険者) */
+const MOB_DEFS = [
+  { name:"冒険者ガロ", hair:"#8a5a3a", lines:["遺跡島の帰りだ、腹が減った!","ここの煮込みは絶品なんだよな"] },
+  { name:"魔導士ネル", hair:"#7a6ab5", lines:["ファルダゴの魔導具は質がいいのよね","杖の調整、頼もうかしら"] },
+  { name:"剣士ダン",   hair:"#4a4a4a", lines:["ギルドに報告だ","今日の遺跡島は荒れてたな…"] },
+  { name:"商人ポポ",   hair:"#c9a24a", lines:["装飾品を仕入れに来たよ","いい店だねえ"] },
+  { name:"新米リコ",   hair:"#d97f8a", lines:["は、初めての遺跡島…!","装備ってどこで買えますか!?"] },
+];
+/* 島の顔なじみ(名前つきモブ) */
+const NAMED_MOBS = [
+  { name:"ハオシェン", hair:"#3F5D8A",
+    lines:["僕、遺跡管理局のハオシェンです!","先輩みたいな職員になりたいんです","書類仕事、頑張ります!"],
+    prefer:["bureau"],
+    greet:{ wayne:{ mob:"先輩!巡回報告の確認、お願いします!",
+                    reply:"はいはい。ハオシェンは今日も真面目だねえ",
+                    log:"ハオシェンが、管理局のウェイン先輩を訪ねた" } } },
+  { name:"ニノン", hair:"#B56A9F",
+    lines:["連合の書類は、きっちりしないとね","この島、ほんとにいいところだなあ"],
+    prefer:["guild","shop"],
+    greet:{ romdo:{ mob:"ロムドさん、こちらの承認をお願いします",
+                    reply:"おう、置いとけ。…相変わらず仕事が早えな",
+                    log:"ニノンが、本部のロムドに書類を届けた" },
+            tierra:{ mob:"ティエラ、新作の飾り、見せて!",
+                     reply:"ニノン!いらっしゃい、こっちこっち!",
+                     log:"ニノンが、ティエラの店に遊びに来た" } } },
+];
+
+/* ===================== 連作ストーリー ===================== */
+const STORY_ARCS = [
+  {
+    id: "obaachan",
+    title: "おばあちゃんの便り",
+    chapters: [
+      { title:"一通の手紙",
+        morning:"📮 ティエラのもとに、おばあちゃんから手紙が届いた",
+        scenes:[
+          { time:19.5, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+            lines:[["tierra","おばあちゃん、少しずつ歩けるようになったんだって!",0],
+                   ["wayne","よかったねえ。ほら、お祝いにおかわりどうぞ",8],
+                   ["romdo","回復したら、一度この島に呼んでやれ",16],
+                   ["leo","ばあちゃん譲りの商売上手、見てみたいな",24]],
+            log:"みんなでおばあちゃんの回復を喜んだ" },
+        ] },
+      { title:"返事に添えるもの",
+        morning:"ティエラは返事の手紙に、島の花の押し花を添えるらしい",
+        moods:{ leo:"なんだかそわそわしている" },
+        scenes:[
+          { time:17.4, where:"shop", cast:["tierra","leo"],
+            lines:[["leo","押し花を長持ちさせる魔導コーティング、試作してみた",0],
+                   ["tierra","えっ、レオが?わざわざ?",8],
+                   ["leo","ざ、材料が余ってただけだし!",16],
+                   ["tierra","ふふ、ありがとう。おばあちゃん喜ぶよ",24]],
+            log:"レオがティエラの押し花に、特製コーティングを施した" },
+        ] },
+      { title:"船出する手紙",
+        morning:"⛵ ティエラの手紙が、朝いちばんの船で旅立っていった",
+        scenes:[
+          { time:19.5, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+            lines:[["tierra","手紙にね、『いい仲間ができたね』って書いてあったんだ",0],
+                   ["wayne","ふふ、照れるね",8],
+                   ["romdo","見る目のあるばあさんだ",16],
+                   ["leo","…まあ、悪くない仲間だよな",24]],
+            log:"ティエラの手紙の話で、夜がすこし温かくなった" },
+        ] },
+    ],
+    completeLog:"📜 ものがたり『おばあちゃんの便り』おわり",
+    relBonus:[["tierra","leo",2],["tierra","wayne",1],["tierra","romdo",1]],
+  },
+  {
+    id: "maryuu",
+    title: "魔龍の影",
+    chapters: [
+      { title:"港のざわめき",
+        morning:"⚡ 港がざわついている。『遺跡島の奥で、大きな影を見た』と冒険者たちが話しているらしい",
+        moods:{ wayne:"どこか上の空" },
+        scenes:[
+          { time:19.5, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+            lines:[["romdo","連合に報告が上がってる。遺跡島の奥で、でかい影を見たってな",0],
+                   ["tierra","大きな影…?",8],
+                   ["wayne","…そっか",16],
+                   ["leo","(ウェイン、いつもの調子じゃない…)",24]],
+            log:"『大きな影』の噂に、ウェインが静かになった" },
+        ] },
+      { title:"管理局は大忙し",
+        morning:"遺跡管理局に冒険者が列を作っている。調査の申請が殺到しているようだ",
+        moods:{ wayne:"何かを決めた顔をしている" },
+        scenes:[
+          { time:12.4, where:"bureau", cast:["wayne","romdo"],
+            lines:[["romdo","調査隊は連合で編成する。お前が全部背負うことはねえ",0],
+                   ["wayne","…ありがと。でもね、ロムド",8],
+                   ["wayne","今度は、逃げたくないんだ",16],
+                   ["romdo","…そうか。なら、最強の隊にしてやるよ",24]],
+            log:"ロムドが管理局のウェインを訪ねた" },
+        ] },
+      { title:"夜の工房",
+        morning:"レオが工房で何かを作り始めた。材料の注文がいつもの三倍らしい",
+        moods:{ leo:"照れ隠しでぶっきらぼう" },
+        scenes:[
+          { time:20.4, where:"workshop", cast:["leo","wayne"],
+            lines:[["leo","ウェイン、これ。魔獣避けの改良型…お守り、みたいなもんだけど",0],
+                   ["wayne","…レオ",8],
+                   ["leo","べ、別に心配とかじゃなくて!せ、性能テストだから!",16],
+                   ["wayne","うん。大事に持っていくね",24]],
+            log:"レオがウェインに、特製の魔導具を手渡した" },
+        ] },
+      { title:"出立の朝",
+        morning:"⛵ 調査隊が遺跡島へ出発した。ウェインも同行している",
+        expedition:true,
+        scenes:[
+          { time:19.6, where:"dinner", cast:["leo","tierra","romdo"],
+            lines:[["tierra","ウェイン、大丈夫かな…",0],
+                   ["romdo","あいつは強い。信じて待つのが俺らの仕事だ",8],
+                   ["leo","…帰ったら、うまいもん食わせてやらないとな",16]],
+            log:"3人は、ウェインの帰りを待ちながら夜ごはんを囲んだ" },
+        ] },
+      { title:"いつもより特別な乾杯",
+        morning:"島に安堵の空気が流れている。管理局の報告書には『脅威なし』の判が押された",
+        scenes:[
+          { time:19.4, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+            lines:[["wayne","みんな、心配かけてごめんね。それと…ありがとう",0],
+                   ["romdo","おかえり。それで十分だ",8],
+                   ["tierra","今日はいっぱい食べてね!",16],
+                   ["leo","乾杯の音頭は、ウェインな",24]],
+            log:"今夜の乾杯は、いつもより少しだけ特別だった" },
+        ] },
+    ],
+    completeLog:"📜 ものがたり『魔龍の影』おわり",
+    relBonus:[["wayne","leo",2],["wayne","tierra",2],["wayne","romdo",2]],
+  },
+];
+function arcById(id){ return STORY_ARCS.find(function(a){ return a.id === id; }); }
+
+/* ===================== 遺跡島(遠征) ===================== */
+const RUIN_WAYPOINTS = [
+  { x:170, y:520 }, { x:330, y:420 }, { x:520, y:470 },
+  { x:700, y:360 }, { x:520, y:230 }, { x:330, y:300 },
+];
+const RUIN_LINES = {
+  wayne: ["この道、覚えてるな…","みんな、足元に気をつけて","(レオのお守り、あったかいな)"],
+  wayne_sword: ["新しい剣、いい振り心地だ…!","よっ、素振り百回!","刃こぼれなし。いい買い物したなあ"],
+  romdo: ["物資は…よし、来週分まで足りてるな","建築ギルドの連中、仕事が早え","キャンプの奴ら、ちゃんと食ってるか?"],
+  leo: ["この紋様、持って帰りたい…!","素材の宝庫だ…!","(魔獣…出ないよな?な?)"],
+  tierra: ["わあ、きれいな石がいっぱい!","おばあちゃんに話したいなあ","冒険者さんたち、たくましいね"],
+  guard: ["静かだな…","壁の紋様が光ってる","気配はなし。順調だ","すごい遺跡…"],
+  outing: ["いい天気で遠足日和!","祭壇の前で記念に一枚!","お弁当の時間はまだかな"],
+  haoshen: ["先輩、僕がお守りします!","足手まといにはなりません!","メモメモ…勉強になります!"],
+  ninon: ["現場チェック、行きましょう","数量、ぴったり合ってますね"],
+};
+const EXP_KIND_TEXT = {
+  quest:"護衛のお仕事で遺跡島へ⛵", sword:"遺跡島で剣の試し斬り中⚔️",
+  romdo_supply:"遺跡島で物資チェック中📦", romdo_build:"遺跡島で建設確認中🏗️",
+  outing:"みんなで遺跡島へ遠足中🧺", story:"調査隊として遺跡島へ⛵",
+};
+const RUIN_FINDS = ["淡く光る石","古い魔導具の破片","謎の色のキノコ(たぶん食用)","欠けた石板のかけら","剣の柄に合う飾り石"];
+
+/* 季節と天気 */
+const SEASONS = ["春","夏","秋","冬"];
+const SEASON_LEN = 6;
+const WEATHER_EMOJI = { "晴れ":"☀️", "くもり":"☁️", "雨":"🌧️", "雪":"❄️" };
+const SEASON_TINT = {
+  "春":"rgba(255,190,215,0.07)", "夏":"rgba(255,238,140,0.07)",
+  "秋":"rgba(226,140,70,0.10)",  "冬":"rgba(190,214,255,0.13)",
+};
+function seasonOf(day){ return SEASONS[Math.floor((day-1)/SEASON_LEN) % 4]; }
+function seasonDayOf(day){ return ((day-1) % SEASON_LEN) + 1; }
+function rollWeather(season, rng){
+  const r = rng();
+  if (season === "冬"){ if (r < 0.22) return "雪"; if (r < 0.5) return "くもり"; return "晴れ"; }
+  if (season === "春"){ if (r < 0.25) return "雨"; if (r < 0.5) return "くもり"; return "晴れ"; }
+  if (season === "夏"){ if (r < 0.12) return "雨"; if (r < 0.32) return "くもり"; return "晴れ"; }
+  if (r < 0.30) return "雨"; if (r < 0.60) return "くもり"; return "晴れ";
+}
+
+/* ===================== 年中行事カレンダー ===================== */
+const CAL_EVENTS = [
+  { season:"春", day:2, id:"hanami", label:"🌸 お花見の日",
+    gather:[{ from:12, to:13.4, where:"plaza" }],
+    scenes:[{ time:12.3, where:"plaza", cast:["leo","tierra","wayne","romdo"],
+      lines:[["tierra","広場の花、満開だよ!",0],["wayne","お花見弁当、たくさん作ってきたよ",7],
+             ["romdo","春だなあ",14],["leo","花粉が魔導具に…いや、きれいだな",21]],
+      log:"🌸 みんなで広場のお花見をした" }] },
+  { season:"夏", day:3, id:"umi", label:"🌊 海の日", forceWeather:"晴れ",
+    gather:[{ from:15, to:17.6, where:"port" }],
+    scenes:[{ time:15.3, where:"port", cast:["leo","tierra","wayne","romdo"],
+      lines:[["wayne","夏の海だ!飛びこむよー!",0],["tierra","冷たくて気持ちいい!",7],
+             ["romdo","レオ、お前も来い",14],["leo","お、俺は見学で…うわっ!?",21]],
+      log:"🌊 海の日!みんなで港から海に飛びこんだ(レオは落とされた)" }] },
+  { season:"秋", day:3, id:"ichi", label:"🍇 収穫市", mobBoost:true,
+    scenes:[{ time:10.5, where:"shop", cast:["tierra"],
+      lines:[["tierra","収穫市の日は、お店も大にぎわい!",0]],
+      log:"🍇 収穫市の日。露店と冒険者で島がにぎわっている" }] },
+  { season:"冬", day:2, id:"nabe", label:"🍲 鍋の夜",
+    kanpaiLog:"🍻 湯気の向こうで乾杯!冬の鍋は最高だ",
+    scenes:[{ time:19.4, where:"dinner", cast:["leo","tierra","wayne","romdo"],
+      lines:[["wayne","今夜は特製・冬の大鍋だよ!",0],["romdo","この肉は…聞かねえでおくか",7],
+             ["tierra","あったまるね〜",14],["leo","締めの雑炊は俺が仕切る",21]],
+      log:"🍲 鍋の夜。大鍋を囲んで、締めの雑炊まで完走した" }] },
+];
+const DEFAULT_BIRTHDAYS = { leo:{s:"春",d:4}, tierra:{s:"夏",d:5}, wayne:{s:"秋",d:2}, romdo:{s:"冬",d:4} };
+const BIRTHDAY_WISH = {
+  wayne:"特製ケーキ、焼いてきたよ!{name}、おめでとう!",
+  romdo:"おう、{name}。また一つ大人になったな",
+  tierra:"{name}、お誕生日おめでとう!!",
+  leo:"お、おめでとう。プレゼントは新作魔導具でいいか?",
+};
+const BIRTHDAY_REPLY = {
+  leo:"祝われるの、慣れないな…でも、嬉しい",
+  tierra:"えへへ、みんなありがとう!",
+  wayne:"ありがとう!今日は俺の好きな料理づくしだよ",
+  romdo:"…悪くねえ夜だ。ありがとよ",
+};
+
+/* =========================================================
+   シナリオエディタ — 現行版のデータをまるごと編集します
+   (上に埋め込んだ既定データが、そのまま編集の出発点になります)
+   ========================================================= */
+var PACK_VERSION = 2;
+var CHAR_IDS = CHARS_DEF.map(function(c){ return c.id; });
+var LOC_KEYS = Object.keys(LOCS);
+var WHERE_OPTS = [["dinner", "夜ごはんの場所(共用スペース/祭りは広場)"]].concat(
+  LOC_KEYS.map(function(k){ return [k, LOCS[k].name]; }));
+var RUIN_LINE_LABELS = {
+  wayne:"ウェイン(ふつうの遠征)", wayne_sword:"ウェイン(剣の試し斬り)",
+  romdo:"ロムド", leo:"レオ(同行)", tierra:"ティエラ(同行)",
+  guard:"護衛の冒険者", outing:"遠足のとき(全員共通)",
+  haoshen:"ハオシェン", ninon:"ニノン",
+};
+
+function charName(id){
+  var c = CHARS_DEF.find(function(x){ return x.id === id; });
+  return c ? c.name : id;
+}
+function comboKeys(n){
+  var res = [];
+  (function rec(start, cur){
+    if (cur.length === n){ res.push(cur.slice().sort().join("|")); return; }
+    for (var i = start; i < CHAR_IDS.length; i++){ cur.push(CHAR_IDS[i]); rec(i + 1, cur); cur.pop(); }
+  })(0, []);
+  return res;
+}
+var PAIR_KEYS = comboKeys(2);
+var TRIO_KEYS = comboKeys(3);
+function keyNames(key){ return key.split("|").map(charName).join(" と "); }
+
+/* ---------- 既定データからパックを作る ---------- */
+function clone(v){ return JSON.parse(JSON.stringify(v)); }
+function defaultPack(){
+  var chars = {};
+  CHARS_DEF.forEach(function(c){
+    chars[c.id] = { meta:c.meta, persona:c.persona, aiStyle: AI_STYLE[c.id] || "" };
+  });
+  var locNames = {};
+  LOC_KEYS.forEach(function(k){ locNames[k] = LOCS[k].name; });
+  return {
+    version: PACK_VERSION,
+    chars: chars,
+    locNames: locNames,
+    charLines: clone(SCENARIO.charLines),
+    talks: clone(SCENARIO.talks),
+    relTalks: clone(REL_TALKS),
+    special: clone(SCENARIO.special),
+    events: clone(SCENARIO.events),
+    stories: clone(STORY_ARCS),
+    calendar: clone(CAL_EVENTS),
+    birthdays: clone(DEFAULT_BIRTHDAYS),
+    namedMobs: clone(NAMED_MOBS),
+    mobs: clone(MOB_DEFS),
+    ruinLines: clone(RUIN_LINES),
+  };
+}
+
+/* ---------- ちいさな部品 ---------- */
+function el(tag, cls, txt){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
+}
+function input(type, val, ph){
+  var e = document.createElement("input");
+  e.type = type;
+  e.value = val == null ? "" : String(val);
+  if (ph) e.placeholder = ph;
+  return e;
+}
+function textareaEl(val, ph){
+  var e = document.createElement("textarea");
+  e.value = val == null ? "" : String(val);
+  if (ph) e.placeholder = ph;
+  return e;
+}
+function selectEl(opts, val){
+  var e = document.createElement("select");
+  opts.forEach(function(o){
+    var op = document.createElement("option");
+    op.value = String(o[0]);
+    op.textContent = o[1];
+    if (String(o[0]) === String(val)) op.selected = true;
+    e.appendChild(op);
+  });
+  e.value = String(val == null ? (opts[0] ? opts[0][0] : "") : val);
+  return e;
+}
+function charSelect(val, withNone){
+  var opts = CHAR_IDS.map(function(id){ return [id, charName(id)]; });
+  if (withNone) opts = [["", "(なし)"]].concat(opts);
+  return selectEl(opts, val == null ? (withNone ? "" : CHAR_IDS[0]) : val);
+}
+function btn(cls, label, fn){
+  var b = el("button", cls, label);
+  b.type = "button";
+  b.addEventListener("click", fn);
+  return b;
+}
+function field(label, node){
+  var w = el("div");
+  w.appendChild(el("label", "fld", label));
+  w.appendChild(node);
+  return w;
+}
+function num(v, dflt){
+  var n = parseFloat(v);
+  return isNaN(n) ? (dflt == null ? 0 : dflt) : n;
+}
+function toTimeStr(dec){
+  if (dec == null) return "";
+  var h = Math.floor(dec), m = Math.round((dec - h) * 60);
+  if (m === 60){ h++; m = 0; }
+  return String(h % 24).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+}
+function toDec(str){
+  if (!str) return null;
+  var p = String(str).split(":");
+  if (p.length < 2) return null;
+  return num(p[0]) + num(p[1]) / 60;
+}
+
+/* ---------- 繰り返し部品 ---------- */
+/* セリフの並び: [["id","セリフ"(,遅れ分)],...] */
+function lineList(lines, withDelay){
+  var box = el("div", "linelist");
+  var rows = [];
+  function addRow(sp, tx, dl){
+    var row = el("div", "linerow");
+    var sel = charSelect(sp);
+    var txt = input("text", tx, "セリフ");
+    var dly = withDelay ? input("number", dl == null ? 0 : dl, "何分後") : null;
+    if (dly) dly.min = 0;
+    var rec = { row: row, harvest: function(){
+      var t = txt.value.trim();
+      if (!t) return null;
+      return withDelay ? [sel.value, t, num(dly.value)] : [sel.value, t];
+    } };
+    row.appendChild(sel);
+    row.appendChild(txt);
+    if (dly) row.appendChild(dly);
+    row.appendChild(btn("mini danger", "×", function(){
+      row.remove();
+      var i = rows.indexOf(rec);
+      if (i >= 0) rows.splice(i, 1);
+    }));
+    rows.push(rec);
+    box.appendChild(row);
+  }
+  (Array.isArray(lines) && lines.length ? lines : [["", ""]]).forEach(function(l){
+    addRow(l[0] || CHAR_IDS[0], l[1] || "", l[2]);
+  });
+  var wrap = el("div");
+  wrap.appendChild(box);
+  var r = el("div", "row tight");
+  r.appendChild(btn("mini add", "＋ セリフ", function(){ addRow(CHAR_IDS[0], "", 0); }));
+  wrap.appendChild(r);
+  return { node: wrap, harvest: function(){
+    return rows.map(function(x){ return x.harvest(); }).filter(Boolean);
+  } };
+}
+
+/* 会話パターンの束(1つの会話 = セリフの並び) */
+function scriptList(scripts){
+  var box = el("div");
+  var items = [];
+  function addScript(lines){
+    var card = el("div", "script");
+    var head = el("div", "shead");
+    var label = el("span", "snum", "");
+    head.appendChild(label);
+    var ll = lineList(lines, false);
+    var rec = { card: card, harvest: ll.harvest };
+    var tools = el("span");
+    tools.appendChild(btn("mini", "複製", function(){ addScript(ll.harvest()); renumber(); }));
+    tools.appendChild(btn("mini danger", "削除", function(){
+      card.remove();
+      var i = items.indexOf(rec);
+      if (i >= 0) items.splice(i, 1);
+      renumber();
+    }));
+    head.appendChild(tools);
+    card.appendChild(head);
+    card.appendChild(ll.node);
+    items.push(rec);
+    box.appendChild(card);
+    renumber();
+  }
+  function renumber(){
+    items.forEach(function(it, i){
+      it.card.firstChild.firstChild.textContent = "パターン " + (i + 1);
+    });
+  }
+  (Array.isArray(scripts) ? scripts : []).forEach(addScript);
+  var wrap = el("div");
+  wrap.appendChild(box);
+  var r = el("div", "row tight");
+  r.appendChild(btn("mini add", "＋ 会話パターンを足す", function(){ addScript([["", ""]]); }));
+  wrap.appendChild(r);
+  return { node: wrap, harvest: function(){
+    return items.map(function(x){ return x.harvest(); }).filter(function(s){ return s.length; });
+  } };
+}
+
+/* 1行1つのテキスト */
+function textList(arr, ph){
+  var ta = textareaEl((Array.isArray(arr) ? arr : []).join("\n"), ph);
+  return { node: ta, harvest: function(){
+    return ta.value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  } };
+}
+
+/* チェックボックスの束 */
+function checkGroup(opts, values){
+  var box = el("div", "checks");
+  var boxes = [];
+  opts.forEach(function(o){
+    var lab = el("label");
+    var cb = input("checkbox");
+    cb.checked = (values || []).indexOf(o[0]) >= 0;
+    lab.appendChild(cb);
+    lab.appendChild(el("span", null, o[1]));
+    box.appendChild(lab);
+    boxes.push({ v: o[0], cb: cb });
+  });
+  return { node: box, harvest: function(){
+    return boxes.filter(function(b){ return b.cb.checked; }).map(function(b){ return b.v; });
+  } };
+}
+function checkOne(label, checked){
+  var box = el("div", "checks");
+  var lab = el("label");
+  var cb = input("checkbox");
+  cb.checked = !!checked;
+  lab.appendChild(cb);
+  lab.appendChild(el("span", null, label));
+  box.appendChild(lab);
+  return { node: box, harvest: function(){ return cb.checked; } };
+}
+
+/* 増やせるカードの束 */
+function cardList(items, makeCard, addLabel){
+  var box = el("div");
+  var recs = [];
+  function add(data){
+    var rec = {};
+    var api = { remove: function(){
+      rec.node.remove();
+      var i = recs.indexOf(rec);
+      if (i >= 0) recs.splice(i, 1);
+    }, duplicate: function(){ add(rec.harvest()); } };
+    var made = makeCard(data, api);
+    rec.node = made.node;
+    rec.harvest = made.harvest;
+    recs.push(rec);
+    box.appendChild(made.node);
+  }
+  (Array.isArray(items) ? items : []).forEach(add);
+  var wrap = el("div");
+  wrap.appendChild(box);
+  var r = el("div", "row");
+  r.appendChild(btn("btn sea", addLabel, function(){ add(null); }));
+  wrap.appendChild(r);
+  return { node: wrap, harvest: function(){
+    return recs.map(function(x){ return x.harvest(); }).filter(Boolean);
+  }, add: add };
+}
+
+/* シーン(いつ・どこで・だれが・なにを話す) */
+function sceneCard(s, api){
+  s = s || {};
+  var card = el("div", "sub");
+  card.appendChild(el("h4", null, "シーン"));
+  var g = el("div", "grid2");
+  var time = input("time", toTimeStr(s.time == null ? 19.5 : s.time));
+  var where = selectEl(WHERE_OPTS, s.where || "dinner");
+  g.appendChild(field("いつ", time));
+  g.appendChild(field("どこで", where));
+  card.appendChild(g);
+  card.appendChild(el("label", "fld", "だれが集まる"));
+  var cast = checkGroup(CHAR_IDS.map(function(id){ return [id, charName(id)]; }),
+                        Array.isArray(s.cast) ? s.cast : CHAR_IDS.slice());
+  card.appendChild(cast.node);
+  card.appendChild(el("label", "fld", "セリフ(右の数字は、はじまりから何分後に話すか)"));
+  var lines = lineList(s.lines, true);
+  card.appendChild(lines.node);
+  card.appendChild(el("label", "fld", "できごとログ"));
+  var log = input("text", s.log || "", "例: みんなでお花見をした");
+  card.appendChild(log);
+  var r = el("div", "row");
+  r.appendChild(btn("mini danger", "このシーンを削除", function(){
+    if (window.confirm("このシーンを削除しますか?")) api.remove();
+  }));
+  card.appendChild(r);
+  return { node: card, harvest: function(){
+    var out = {
+      time: toDec(time.value) == null ? 19.5 : toDec(time.value),
+      where: where.value,
+      cast: cast.harvest(),
+      lines: lines.harvest(),
+    };
+    if (!out.cast.length) out.cast = CHAR_IDS.slice();
+    if (log.value.trim()) out.log = log.value.trim();
+    return out;
+  } };
+}
+function sceneList(scenes){
+  return cardList(scenes, sceneCard, "＋ シーンを足す");
+}
+
+/* =========================================================
+   それぞれの編集画面
+   ========================================================= */
+var HARV = {};   // harvest関数の置き場
+
+/* ① キャラと場所 */
+function paneChars(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead",
+    "キャラの紹介文と、AIに渡す口調のメモです。口調のメモは、AI会話をONにしたときだけ使われます。"));
+  var charRecs = [];
+  CHARS_DEF.forEach(function(c){
+    var d = (pack.chars && pack.chars[c.id]) || {};
+    var card = el("div", "card char");
+    card.appendChild(el("h3", null, c.name));
+    var meta = input("text", d.meta || "", "例: 20代前半・魔導具エンジニア");
+    card.appendChild(field("肩書き(ひとことの紹介)", meta));
+    var persona = textareaEl(d.persona || "", "どんな人か");
+    card.appendChild(field("せいかく", persona));
+    var style = textareaEl(d.aiStyle || "", "例: 一人称は「俺」。照れると口ごもる。");
+    card.appendChild(field("AIに渡す口調のメモ", style));
+    pane.appendChild(card);
+    charRecs.push({ id: c.id, harvest: function(){
+      return { meta: meta.value.trim(), persona: persona.value.trim(), aiStyle: style.value.trim() };
+    } });
+  });
+
+  var locCard = el("div", "card");
+  locCard.appendChild(el("h3", null, "場所の名前"));
+  locCard.appendChild(el("p", "hint", "島の地図に表示される名前です。"));
+  var locRecs = [];
+  var g = el("div", "grid2");
+  LOC_KEYS.forEach(function(k){
+    var inp = input("text", (pack.locNames && pack.locNames[k]) || LOCS[k].name, "");
+    g.appendChild(field(k, inp));
+    locRecs.push({ k: k, inp: inp });
+  });
+  locCard.appendChild(g);
+  pane.appendChild(locCard);
+
+  HARV.chars = function(){
+    var chars = {};
+    charRecs.forEach(function(r){ chars[r.id] = r.harvest(); });
+    return chars;
+  };
+  HARV.locNames = function(){
+    var out = {};
+    locRecs.forEach(function(r){ out[r.k] = r.inp.value.trim() || LOCS[r.k].name; });
+    return out;
+  };
+  return pane;
+}
+
+/* ② ひとりごと */
+function paneSolo(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead", "ひとりでいるときに、ふとつぶやくセリフです。1行に1つ書きます。"));
+  var recs = [];
+  CHARS_DEF.forEach(function(c){
+    var d = (pack.charLines && pack.charLines[c.id]) || {};
+    var card = el("div", "card char");
+    card.appendChild(el("h3", null, c.name));
+    var work = textList(d.work, "仕事中のひとりごと");
+    var idle = textList(d.idle, "ぶらぶらしているとき");
+    var dinner = textList(d.dinner, "夜ごはんの席で");
+    card.appendChild(field("仕事中", work.node));
+    card.appendChild(field("自由時間", idle.node));
+    card.appendChild(field("夜ごはん", dinner.node));
+    pane.appendChild(card);
+    recs.push({ id: c.id, harvest: function(){
+      return { work: work.harvest(), idle: idle.harvest(), dinner: dinner.harvest() };
+    } });
+  });
+  HARV.charLines = function(){
+    var out = {};
+    recs.forEach(function(r){ out[r.id] = r.harvest(); });
+    return out;
+  };
+  return pane;
+}
+
+/* ③ 会話(2人・3人・4人) */
+function paneTalks(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead",
+    "近くに集まったときの会話です。人数がそろうと、その人数の会話から選ばれます。"));
+  var t = pack.talks || {};
+  var pairRecs = [], trioRecs = [];
+
+  var h2 = el("div", "card");
+  h2.appendChild(el("h3", null, "2人の会話"));
+  pane.appendChild(h2);
+  PAIR_KEYS.forEach(function(k){
+    var card = el("div", "card convo");
+    card.appendChild(el("h3", "pairname", keyNames(k)));
+    var sl = scriptList((t.pair && t.pair[k]) || []);
+    card.appendChild(sl.node);
+    pane.appendChild(card);
+    pairRecs.push({ k: k, harvest: sl.harvest });
+  });
+
+  var h3 = el("div", "card");
+  h3.appendChild(el("h3", null, "3人の会話"));
+  h3.appendChild(el("p", "hint", "だれか1人が欠けているときに使われます(遠征や特別デーの夜など)。"));
+  pane.appendChild(h3);
+  TRIO_KEYS.forEach(function(k){
+    var card = el("div", "card convo");
+    card.appendChild(el("h3", "pairname", keyNames(k)));
+    var sl = scriptList((t.trio && t.trio[k]) || []);
+    card.appendChild(sl.node);
+    pane.appendChild(card);
+    trioRecs.push({ k: k, harvest: sl.harvest });
+  });
+
+  var q = el("div", "card convo");
+  q.appendChild(el("h3", null, "4人そろったときの会話"));
+  var quad = scriptList(t.quad || []);
+  q.appendChild(quad.node);
+  pane.appendChild(q);
+
+  HARV.talks = function(){
+    var pair = {}, trio = {};
+    pairRecs.forEach(function(r){ var v = r.harvest(); if (v.length) pair[r.k] = v; });
+    trioRecs.forEach(function(r){ var v = r.harvest(); if (v.length) trio[r.k] = v; });
+    return { pair: pair, trio: trio, quad: quad.harvest() };
+  };
+  return pane;
+}
+
+/* ④ 仲良し会話 */
+function paneRel(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead",
+    "何度も話した2人だけに出てくる会話です。3回話すと「気心知れた」、7回で「相棒」の会話が解放されます。"));
+  var recs = [];
+  PAIR_KEYS.forEach(function(k){
+    var d = (pack.relTalks && pack.relTalks[k]) || {};
+    var card = el("div", "card convo");
+    card.appendChild(el("h3", "pairname", keyNames(k)));
+    var s2box = el("div", "sub");
+    s2box.appendChild(el("h4", null, "💛 気心知れた(3回以上)"));
+    var s2 = scriptList(d.s2 || []);
+    s2box.appendChild(s2.node);
+    card.appendChild(s2box);
+    var s3box = el("div", "sub");
+    s3box.appendChild(el("h4", null, "🧡 相棒(7回以上)"));
+    var s3 = scriptList(d.s3 || []);
+    s3box.appendChild(s3.node);
+    card.appendChild(s3box);
+    pane.appendChild(card);
+    recs.push({ k: k, harvest: function(){
+      var o = {};
+      var a = s2.harvest(), b = s3.harvest();
+      if (a.length) o.s2 = a;
+      if (b.length) o.s3 = b;
+      return o;
+    } });
+  });
+  HARV.relTalks = function(){
+    var out = {};
+    recs.forEach(function(r){
+      var v = r.harvest();
+      if (v.s2 || v.s3) out[r.k] = v;
+    });
+    return out;
+  };
+  return pane;
+}
+
+/* ⑤ 夜の決まりごと(乾杯と特別デー) */
+function visitCard(v, api){
+  v = v || {};
+  var card = el("div", "sub");
+  card.appendChild(el("h4", null, "様子を見に来る人"));
+  var g = el("div", "grid2");
+  var who = charSelect(v.visitor || "wayne");
+  var time = input("time", toTimeStr(v.time == null ? 20.5 : v.time));
+  g.appendChild(field("だれが来る", who));
+  g.appendChild(field("何時に来る", time));
+  card.appendChild(g);
+  var log = input("text", v.log || "", "例: ○○が差し入れを持って行った");
+  card.appendChild(field("向かうときのログ", log));
+  card.appendChild(el("label", "fld", "着いたときの会話"));
+  var lines = lineList(v.lines, false);
+  card.appendChild(lines.node);
+  var r = el("div", "row");
+  r.appendChild(btn("mini danger", "この訪問を削除", function(){
+    if (window.confirm("この訪問を削除しますか?")) api.remove();
+  }));
+  card.appendChild(r);
+  return { node: card, harvest: function(){
+    return {
+      visitor: who.value,
+      time: toDec(time.value) == null ? 20.5 : toDec(time.value),
+      log: log.value.trim(),
+      lines: lines.harvest(),
+    };
+  } };
+}
+function nightCard(ns, api){
+  ns = ns || { label:"新しい特別デー", chance:0.2, absentee:CHAR_IDS[0], stayAt:"workshop" };
+  var card = el("div", "card night");
+  var head = el("div", "head");
+  head.appendChild(el("h3", null, "🌙 " + (ns.label || "特別デー")));
+  head.appendChild(btn("mini danger", "削除", function(){
+    if (window.confirm("この特別デーを削除しますか?")) api.remove();
+  }));
+  card.appendChild(head);
+
+  var label = input("text", ns.label || "", "例: レオの没頭デー");
+  label.addEventListener("input", function(){ head.firstChild.textContent = "🌙 " + (label.value || "特別デー"); });
+  var g1 = el("div", "grid2");
+  g1.appendChild(field("名前", label));
+  var chance = input("number", ns.chance == null ? 0.2 : ns.chance, "");
+  chance.min = 0; chance.max = 1; chance.step = 0.05;
+  g1.appendChild(field("起きる確率(0〜1)", chance));
+  card.appendChild(g1);
+
+  var g2 = el("div", "grid2");
+  var who = charSelect(ns.absentee || CHAR_IDS[0]);
+  var stay = selectEl(LOC_KEYS.map(function(k){ return [k, LOCS[k].name]; }), ns.stayAt || "workshop");
+  g2.appendChild(field("夜ごはんに来ない人", who));
+  g2.appendChild(field("その人がこもる場所", stay));
+  card.appendChild(g2);
+
+  var morning = input("text", ns.morningLog || "", "朝のできごとログ");
+  card.appendChild(field("朝のログ", morning));
+  var kanpai = input("text", ns.kanpaiLog || "", "例: 🍻 3人で乾杯。(レオは工房にこもっている…)");
+  card.appendChild(field("乾杯のときのログ", kanpai));
+
+  var g3 = el("div", "grid2");
+  var action = input("text", ns.actionText || "", "例: 工房にこもって没頭中…");
+  var mood = input("text", ns.moodText || "", "例: 集中モード(周りが見えていない)");
+  g3.appendChild(field("プロフィールの「いま」", action));
+  g3.appendChild(field("プロフィールの「きぶん」", mood));
+  card.appendChild(g3);
+
+  card.appendChild(el("label", "fld", "こもり中のひとりごと(1行に1つ。空なら普段のひとりごと)"));
+  var solo = textList(ns.soloLines, "例: あと少し、あと少しだけ…");
+  card.appendChild(solo.node);
+
+  card.appendChild(el("label", "fld", "様子を見に来る人(何人でも足せます)"));
+  var visits = cardList(ns.visits || [], visitCard, "＋ 訪問者を足す");
+  card.appendChild(visits.node);
+
+  var r = el("div", "row");
+  r.appendChild(btn("mini", "この特別デーを複製", function(){ api.duplicate(); }));
+  card.appendChild(r);
+
+  return { node: card, harvest: function(){
+    return {
+      label: label.value.trim() || "特別デー",
+      chance: Math.min(1, Math.max(0, num(chance.value, 0.2))),
+      absentee: who.value,
+      stayAt: stay.value,
+      morningLog: morning.value.trim(),
+      kanpaiLog: kanpai.value.trim(),
+      actionText: action.value.trim(),
+      moodText: mood.value.trim(),
+      soloLines: solo.harvest(),
+      visits: visits.harvest(),
+    };
+  } };
+}
+function paneNight(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead",
+    "夜19時、みんながそろうと乾杯します。「特別デー」の日は、だれか1人が来ない代わりに別のドラマが起きます。"));
+  var sp = pack.special || {};
+  var k = sp.kanpai || {};
+  var card = el("div", "card");
+  card.appendChild(el("h3", null, "🍻 乾杯"));
+  var say = input("text", k.say || "乾杯!!", "みんなが言うセリフ");
+  card.appendChild(field("乾杯のセリフ", say));
+  var logAll = input("text", k.logAll || "", "4人そろったときのログ");
+  card.appendChild(field("4人そろったときのログ", logAll));
+  var logSome = input("text", k.logSome || "", "だれか欠けているときのログ");
+  card.appendChild(field("欠けているときのログ", logSome));
+  pane.appendChild(card);
+
+  var head = el("div", "card");
+  head.appendChild(el("h3", null, "🌙 特別デー"));
+  head.appendChild(el("p", "hint", "確率で起きます。複数あるときは、上から順に抽選します。"));
+  pane.appendChild(head);
+  var nights = cardList(sp.nightSpecials || [], nightCard, "＋ 特別デーを足す");
+  pane.appendChild(nights.node);
+
+  HARV.special = function(){
+    return {
+      kanpai: { say: say.value.trim() || "乾杯!!", logAll: logAll.value.trim(), logSome: logSome.value.trim() },
+      nightSpecials: nights.harvest(),
+    };
+  };
+  return pane;
+}
+
+/* ⑥ イベント */
+function eventCard(ev, api){
+  ev = ev || { id:"event_" + Date.now(), chance:0.3, time:[19.4, 21], where:"common" };
+  var card = el("div", "card event");
+  var head = el("div", "head");
+  head.appendChild(el("h3", null, "✨ " + (ev.id || "イベント")));
+  head.appendChild(btn("mini danger", "削除", function(){
+    if (window.confirm("このイベントを削除しますか?")) api.remove();
+  }));
+  card.appendChild(head);
+
+  var g1 = el("div", "grid2");
+  var id = input("text", ev.id || "", "英数字の名前(重ならないように)");
+  id.addEventListener("input", function(){ head.firstChild.textContent = "✨ " + (id.value || "イベント"); });
+  var chance = input("number", ev.chance == null ? 1 : ev.chance, "");
+  chance.min = 0; chance.max = 1; chance.step = 0.05;
+  g1.appendChild(field("イベントID", id));
+  g1.appendChild(field("起きる確率(0〜1)", chance));
+  card.appendChild(g1);
+
+  var t = Array.isArray(ev.time) ? ev.time : [19, 21];
+  var g2 = el("div", "grid3");
+  var from = input("time", toTimeStr(t[0]));
+  var to = input("time", toTimeStr(t[1]));
+  var where = selectEl(LOC_KEYS.map(function(k){ return [k, LOCS[k].name]; }), ev.where || "common");
+  g2.appendChild(field("いつから", from));
+  g2.appendChild(field("いつまで", to));
+  g2.appendChild(field("どこで", where));
+  card.appendChild(g2);
+
+  card.appendChild(el("label", "fld", "必要な人(チェックした人がその場にいると起きます)"));
+  var need = checkGroup(CHAR_IDS.map(function(i){ return [i, charName(i)]; }), Array.isArray(ev.need) ? ev.need : []);
+  card.appendChild(need.node);
+  var g3 = el("div", "grid2");
+  var needAny = input("number", ev.needAny == null ? 0 : ev.needAny, "0なら指定なし");
+  needAny.min = 0; needAny.max = 4;
+  g3.appendChild(field("または、何人いれば起きるか", needAny));
+  var flags = el("div");
+  var reqK = checkOne("乾杯のあとだけ", ev.requireKanpai);
+  var fesOnly = checkOne("祭りの日だけ", ev.festivalOnly);
+  flags.appendChild(el("label", "fld", "条件"));
+  flags.appendChild(reqK.node);
+  flags.appendChild(fesOnly.node);
+  g3.appendChild(flags);
+  card.appendChild(g3);
+
+  card.appendChild(el("label", "fld", "セリフ(右の数字は、はじまりから何分後か)"));
+  var lines = lineList(ev.lines, true);
+  card.appendChild(lines.node);
+  var log = input("text", ev.log || "", "できごとログ");
+  card.appendChild(field("できごとログ", log));
+
+  var r = el("div", "row");
+  r.appendChild(btn("mini", "このイベントを複製", function(){ api.duplicate(); }));
+  card.appendChild(r);
+
+  return { node: card, harvest: function(){
+    var out = {
+      id: id.value.trim() || ("event_" + Date.now()),
+      chance: Math.min(1, Math.max(0, num(chance.value, 1))),
+      time: [toDec(from.value) == null ? 19 : toDec(from.value), toDec(to.value) == null ? 21 : toDec(to.value)],
+      where: where.value,
+      lines: lines.harvest(),
+    };
+    var nd = need.harvest();
+    if (nd.length) out.need = nd;
+    var na = num(needAny.value, 0);
+    if (!nd.length && na > 0) out.needAny = na;
+    if (reqK.harvest()) out.requireKanpai = true;
+    if (fesOnly.harvest()) out.festivalOnly = true;
+    if (log.value.trim()) out.log = log.value.trim();
+    return out;
+  } };
+}
+function paneEvents(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead",
+    "決まった場所と時間に、条件がそろうと起きる小さなできごとです。毎朝その日に起きるかを抽選します。"));
+  var list = cardList(pack.events || [], eventCard, "＋ イベントを足す");
+  pane.appendChild(list.node);
+  HARV.events = list.harvest;
+  return pane;
+}
+
+/* ⑦ ものがたり */
+function chapterCard(ch, api){
+  ch = ch || { title:"新しい章", morning:"", scenes:[] };
+  var card = el("div", "sub");
+  var head = el("div", "head");
+  head.appendChild(el("h4", null, "第◯章"));
+  head.appendChild(btn("mini danger", "章を削除", function(){
+    if (window.confirm("この章を削除しますか?")) api.remove();
+  }));
+  card.appendChild(head);
+
+  var title = input("text", ch.title || "", "章のタイトル");
+  card.appendChild(field("章のタイトル", title));
+  var morning = input("text", ch.morning || "", "その日の朝に流れるログ");
+  card.appendChild(field("朝のログ", morning));
+
+  var expedition = checkOne("この章の日は、ウェインが遺跡島へ遠征する", ch.expedition);
+  card.appendChild(el("label", "fld", "遠征"));
+  card.appendChild(expedition.node);
+
+  card.appendChild(el("label", "fld", "この日のきぶん(空欄なら普段どおり)"));
+  var moodRecs = [];
+  var mg = el("div", "grid2");
+  CHAR_IDS.forEach(function(id){
+    var v = (ch.moods && ch.moods[id]) || "";
+    var inp = input("text", v, "例: どこか上の空");
+    mg.appendChild(field(charName(id), inp));
+    moodRecs.push({ id: id, inp: inp });
+  });
+  card.appendChild(mg);
+
+  card.appendChild(el("label", "fld", "シーン"));
+  var scenes = sceneList(ch.scenes || []);
+  card.appendChild(scenes.node);
+
+  return { node: card, harvest: function(){
+    var out = {
+      title: title.value.trim() || "章",
+      morning: morning.value.trim(),
+      scenes: scenes.harvest(),
+    };
+    if (expedition.harvest()) out.expedition = true;
+    var moods = {};
+    var any = false;
+    moodRecs.forEach(function(m){
+      if (m.inp.value.trim()){ moods[m.id] = m.inp.value.trim(); any = true; }
+    });
+    if (any) out.moods = moods;
+    return out;
+  } };
+}
+function bonusCard(b, api){
+  b = b || [CHAR_IDS[0], CHAR_IDS[1], 1];
+  var card = el("div", "linerow");
+  var a = charSelect(b[0]);
+  var c = charSelect(b[1]);
+  var n = input("number", b[2] == null ? 1 : b[2], "");
+  n.min = 0; n.max = 10;
+  card.appendChild(a);
+  card.appendChild(c);
+  card.appendChild(n);
+  card.appendChild(btn("mini danger", "×", function(){ api.remove(); }));
+  return { node: card, harvest: function(){ return [a.value, c.value, num(n.value, 1)]; } };
+}
+function arcCard(arc, api){
+  arc = arc || { id:"story_" + Date.now(), title:"新しいものがたり", chapters:[] };
+  var card = el("div", "card arc");
+  var head = el("div", "head");
+  head.appendChild(el("h3", null, "📜 " + (arc.title || "ものがたり")));
+  head.appendChild(btn("mini danger", "削除", function(){
+    if (window.confirm("このものがたりを削除しますか?")) api.remove();
+  }));
+  card.appendChild(head);
+
+  var g = el("div", "grid2");
+  var id = input("text", arc.id || "", "英数字の名前");
+  var title = input("text", arc.title || "", "ものがたりのタイトル");
+  title.addEventListener("input", function(){ head.firstChild.textContent = "📜 " + (title.value || "ものがたり"); });
+  g.appendChild(field("ID", id));
+  g.appendChild(field("タイトル", title));
+  card.appendChild(g);
+
+  var done = input("text", arc.completeLog || "", "例: 📜 ものがたり『○○』おわり");
+  card.appendChild(field("完結したときのログ", done));
+
+  card.appendChild(el("label", "fld", "完結したときの仲良しボーナス(だれと・だれの・何ポイント)"));
+  var bonus = cardList(arc.relBonus || [], bonusCard, "＋ ボーナスを足す");
+  card.appendChild(bonus.node);
+
+  card.appendChild(el("label", "fld", "章(1日に1章ずつ進みます)"));
+  var chapters = cardList(arc.chapters || [], chapterCard, "＋ 章を足す");
+  card.appendChild(chapters.node);
+
+  return { node: card, harvest: function(){
+    return {
+      id: id.value.trim() || ("story_" + Date.now()),
+      title: title.value.trim() || "ものがたり",
+      chapters: chapters.harvest(),
+      completeLog: done.value.trim(),
+      relBonus: bonus.harvest(),
+    };
+  } };
+}
+function paneStories(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead",
+    "数日にわたって続く連作です。5日目以降、1日20%の確率でどれかが始まり、1日1章ずつ進みます。同時に進むのは1本だけです。"));
+  var list = cardList(pack.stories || [], arcCard, "＋ ものがたりを足す");
+  pane.appendChild(list.node);
+  HARV.stories = list.harvest;
+  return pane;
+}
+
+/* ⑧ 暦と誕生日 */
+function gatherCard(g, api){
+  g = g || { from:12, to:13.4, where:"plaza" };
+  var card = el("div", "linerow");
+  var from = input("time", toTimeStr(g.from));
+  var to = input("time", toTimeStr(g.to));
+  var where = selectEl(LOC_KEYS.map(function(k){ return [k, LOCS[k].name]; }), g.where || "plaza");
+  card.appendChild(from);
+  card.appendChild(to);
+  card.appendChild(where);
+  card.appendChild(btn("mini danger", "×", function(){ api.remove(); }));
+  return { node: card, harvest: function(){
+    return {
+      from: toDec(from.value) == null ? 12 : toDec(from.value),
+      to: toDec(to.value) == null ? 13 : toDec(to.value),
+      where: where.value,
+    };
+  } };
+}
+function calCard(ev, api){
+  ev = ev || { season:"春", day:1, id:"cal_" + Date.now(), label:"🎉 新しい行事" };
+  var card = el("div", "card cal");
+  var head = el("div", "head");
+  head.appendChild(el("h3", null, (ev.label || "行事")));
+  head.appendChild(btn("mini danger", "削除", function(){
+    if (window.confirm("この行事を削除しますか?")) api.remove();
+  }));
+  card.appendChild(head);
+
+  var g = el("div", "grid3");
+  var season = selectEl(SEASONS.map(function(s){ return [s, s]; }), ev.season || "春");
+  var dayOpts = [];
+  for (var i = 1; i <= SEASON_LEN; i++) dayOpts.push([i, i + "日目"]);
+  var day = selectEl(dayOpts, ev.day || 1);
+  var id = input("text", ev.id || "", "英数字の名前");
+  g.appendChild(field("季節", season));
+  g.appendChild(field("その季節の何日目", day));
+  g.appendChild(field("ID", id));
+  card.appendChild(g);
+  card.appendChild(el("p", "hint", "各季節の" + SEASON_LEN + "日目は祭りの日なので、行事は" + (SEASON_LEN - 1) + "日目までがおすすめです。"));
+
+  var label = input("text", ev.label || "", "例: 🌸 お花見の日");
+  label.addEventListener("input", function(){ head.firstChild.textContent = label.value || "行事"; });
+  card.appendChild(field("行事の名前(画面に出ます)", label));
+
+  var g2 = el("div", "grid2");
+  var weather = selectEl([["", "その日しだい"], ["晴れ", "晴れ"], ["くもり", "くもり"], ["雨", "雨"], ["雪", "雪"]], ev.forceWeather || "");
+  g2.appendChild(field("天気を決めうちする", weather));
+  var boost = checkOne("来客が増える(にぎやかになる)", ev.mobBoost);
+  var bw = el("div");
+  bw.appendChild(el("label", "fld", "にぎわい"));
+  bw.appendChild(boost.node);
+  g2.appendChild(bw);
+  card.appendChild(g2);
+
+  var kanpai = input("text", ev.kanpaiLog || "", "空ならいつもの乾杯ログ");
+  card.appendChild(field("その日の乾杯ログ", kanpai));
+
+  card.appendChild(el("label", "fld", "みんなが集まる時間帯(お花見や海の日など)"));
+  var gather = cardList(ev.gather || [], gatherCard, "＋ 集まる時間を足す");
+  card.appendChild(gather.node);
+
+  card.appendChild(el("label", "fld", "シーン"));
+  var scenes = sceneList(ev.scenes || []);
+  card.appendChild(scenes.node);
+
+  return { node: card, harvest: function(){
+    var out = {
+      season: season.value,
+      day: parseInt(day.value, 10) || 1,
+      id: id.value.trim() || ("cal_" + Date.now()),
+      label: label.value.trim() || "行事",
+      scenes: scenes.harvest(),
+    };
+    var gs = gather.harvest();
+    if (gs.length) out.gather = gs;
+    if (weather.value) out.forceWeather = weather.value;
+    if (boost.harvest()) out.mobBoost = true;
+    if (kanpai.value.trim()) out.kanpaiLog = kanpai.value.trim();
+    return out;
+  } };
+}
+function paneCalendar(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead",
+    "毎年めぐってくる行事です。1季節は" + SEASON_LEN + "日、" + SEASON_LEN + "日目は祭りの日になっています。"));
+
+  var bcard = el("div", "card");
+  bcard.appendChild(el("h3", null, "🎂 誕生日"));
+  bcard.appendChild(el("p", "hint", "誕生日の朝はお知らせ、夜はみんなでお祝いになります。"));
+  var bRecs = [];
+  CHAR_IDS.forEach(function(id){
+    var b = (pack.birthdays && pack.birthdays[id]) || { s:"春", d:1 };
+    var row = el("div", "linerow");
+    row.appendChild(el("span", "pairname", charName(id)));
+    var s = selectEl(SEASONS.map(function(x){ return [x, x]; }), b.s);
+    var dOpts = [];
+    for (var i = 1; i <= SEASON_LEN; i++) dOpts.push([i, i + "日目"]);
+    var d = selectEl(dOpts, b.d);
+    row.appendChild(s);
+    row.appendChild(d);
+    bcard.appendChild(row);
+    bRecs.push({ id: id, s: s, d: d });
+  });
+  pane.appendChild(bcard);
+
+  var head = el("div", "card");
+  head.appendChild(el("h3", null, "📅 年中行事"));
+  pane.appendChild(head);
+  var list = cardList(pack.calendar || [], calCard, "＋ 行事を足す");
+  pane.appendChild(list.node);
+
+  HARV.birthdays = function(){
+    var out = {};
+    bRecs.forEach(function(r){ out[r.id] = { s: r.s.value, d: parseInt(r.d.value, 10) || 1 }; });
+    return out;
+  };
+  HARV.calendar = list.harvest;
+  return pane;
+}
+
+/* ⑨ 島の人と遺跡島 */
+function greetRows(greet){
+  var box = el("div");
+  var recs = [];
+  CHAR_IDS.forEach(function(id){
+    var g = (greet && greet[id]) || {};
+    var sub = el("div", "sub");
+    sub.appendChild(el("h4", null, charName(id) + "に会ったとき"));
+    var mob = input("text", g.mob || "", "この人が言うセリフ(空なら挨拶しません)");
+    sub.appendChild(field("かけるセリフ", mob));
+    var reply = input("text", g.reply || "", charName(id) + "の返事");
+    sub.appendChild(field("返事", reply));
+    var log = input("text", g.log || "", "できごとログ");
+    sub.appendChild(field("ログ", log));
+    box.appendChild(sub);
+    recs.push({ id: id, harvest: function(){
+      if (!mob.value.trim()) return null;
+      return { mob: mob.value.trim(), reply: reply.value.trim(), log: log.value.trim() };
+    } });
+  });
+  return { node: box, harvest: function(){
+    var out = {};
+    var any = false;
+    recs.forEach(function(r){
+      var v = r.harvest();
+      if (v){ out[r.id] = v; any = true; }
+    });
+    return any ? out : null;
+  } };
+}
+function mobCard(m, api){
+  m = m || { name:"新しい島の人", hair:"#8a5a3a", lines:[], prefer:[] };
+  var card = el("div", "card mob");
+  var head = el("div", "head");
+  head.appendChild(el("h3", null, "🤝 " + (m.name || "島の人")));
+  head.appendChild(btn("mini danger", "削除", function(){
+    if (window.confirm("この人を削除しますか?")) api.remove();
+  }));
+  card.appendChild(head);
+
+  var g = el("div", "grid2");
+  var name = input("text", m.name || "", "名前");
+  name.addEventListener("input", function(){ head.firstChild.textContent = "🤝 " + (name.value || "島の人"); });
+  var hair = input("text", m.hair || "#8a5a3a", "髪の色(#の6桁)");
+  g.appendChild(field("名前", name));
+  g.appendChild(field("髪の色", hair));
+  card.appendChild(g);
+
+  card.appendChild(el("label", "fld", "ひとりごと(1行に1つ)"));
+  var lines = textList(m.lines, "例: 僕、遺跡管理局のハオシェンです!");
+  card.appendChild(lines.node);
+
+  card.appendChild(el("label", "fld", "よく行く場所(チェックなしなら島のどこへでも)"));
+  var prefer = checkGroup(LOC_KEYS.map(function(k){ return [k, LOCS[k].name]; }), m.prefer || []);
+  card.appendChild(prefer.node);
+
+  card.appendChild(el("label", "fld", "4人に会ったときの挨拶"));
+  var greet = greetRows(m.greet);
+  card.appendChild(greet.node);
+
+  return { node: card, harvest: function(){
+    var out = {
+      name: name.value.trim() || "島の人",
+      hair: hair.value.trim() || "#8a5a3a",
+      lines: lines.harvest(),
+    };
+    var pf = prefer.harvest();
+    if (pf.length) out.prefer = pf;
+    var gr = greet.harvest();
+    if (gr) out.greet = gr;
+    return out;
+  } };
+}
+function plainMobCard(m, api){
+  m = m || { name:"新しい冒険者", hair:"#8a5a3a", lines:[] };
+  var card = el("div", "sub");
+  var head = el("div", "head");
+  head.appendChild(el("h4", null, m.name || "冒険者"));
+  head.appendChild(btn("mini danger", "削除", function(){
+    if (window.confirm("この冒険者を削除しますか?")) api.remove();
+  }));
+  card.appendChild(head);
+  var g = el("div", "grid2");
+  var name = input("text", m.name || "", "名前");
+  name.addEventListener("input", function(){ head.firstChild.textContent = name.value || "冒険者"; });
+  var hair = input("text", m.hair || "#8a5a3a", "髪の色(#の6桁)");
+  g.appendChild(field("名前", name));
+  g.appendChild(field("髪の色", hair));
+  card.appendChild(g);
+  card.appendChild(el("label", "fld", "ひとりごと(1行に1つ)"));
+  var lines = textList(m.lines, "例: ここの煮込みは絶品なんだよな");
+  card.appendChild(lines.node);
+  return { node: card, harvest: function(){
+    return { name: name.value.trim() || "冒険者", hair: hair.value.trim() || "#8a5a3a", lines: lines.harvest() };
+  } };
+}
+function paneMobs(pack){
+  var pane = el("div");
+  pane.appendChild(el("p", "lead",
+    "港からふらっと訪ねてくる島の顔なじみと、遺跡島でのセリフです。顔なじみは遠征についてくることもあります。"));
+
+  var head = el("div", "card");
+  head.appendChild(el("h3", null, "🤝 島の顔なじみ"));
+  pane.appendChild(head);
+  var mobs = cardList(pack.namedMobs || [], mobCard, "＋ 島の人を足す");
+  pane.appendChild(mobs.node);
+
+  var pcard = el("div", "card");
+  pcard.appendChild(el("h3", null, "⚓ 通りすがりの冒険者"));
+  pcard.appendChild(el("p", "hint", "港からふらっと来て、食堂やお店に立ち寄る名もなき冒険者たちです。"));
+  var plain = cardList(pack.mobs || [], plainMobCard, "＋ 冒険者を足す");
+  pcard.appendChild(plain.node);
+  pane.appendChild(pcard);
+
+  var rcard = el("div", "card");
+  rcard.appendChild(el("h3", null, "⛵ 遺跡島でのセリフ"));
+  rcard.appendChild(el("p", "hint", "遠征中、遺跡島の画面でつぶやくセリフです。1行に1つ書きます。"));
+  var rRecs = [];
+  Object.keys(RUIN_LINES).forEach(function(k){
+    var tl = textList((pack.ruinLines && pack.ruinLines[k]) || [], "");
+    rcard.appendChild(field(RUIN_LINE_LABELS[k] || k, tl.node));
+    rRecs.push({ k: k, harvest: tl.harvest });
+  });
+  pane.appendChild(rcard);
+
+  HARV.namedMobs = mobs.harvest;
+  HARV.mobs = plain.harvest;
+  HARV.ruinLines = function(){
+    var out = {};
+    rRecs.forEach(function(r){ out[r.k] = r.harvest(); });
+    return out;
+  };
+  return pane;
+}
+
+/* =========================================================
+   画面の組み立て
+   ========================================================= */
+var PANES = [
+  ["chars",   "キャラと場所",   paneChars],
+  ["solo",    "ひとりごと",     paneSolo],
+  ["talks",   "会話",           paneTalks],
+  ["rel",     "仲良し会話",     paneRel],
+  ["night",   "夜の決まりごと", paneNight],
+  ["events",  "イベント",       paneEvents],
+  ["stories", "ものがたり",     paneStories],
+  ["cal",     "暦と誕生日",     paneCalendar],
+  ["mobs",    "島の人・遺跡島", paneMobs],
+];
+var current = PANES[0][0];
+
+function showMsg(text, kind){
+  var box = document.getElementById("msg");
+  box.innerHTML = "";
+  if (!text) return;
+  box.appendChild(el("div", kind === "ok" ? "okmsg" : "warn", text));
+}
+function setState(text, saved){
+  var s = document.getElementById("state");
+  s.textContent = text;
+  s.className = saved ? "state saved" : "state";
+}
+function buildAll(pack){
+  HARV = {};
+  var panes = document.getElementById("panes");
+  var tabs = document.getElementById("tabs");
+  panes.innerHTML = "";
+  tabs.innerHTML = "";
+  PANES.forEach(function(p){
+    var sec = el("section", "pane" + (p[0] === current ? " on" : ""));
+    sec.id = "pane-" + p[0];
+    sec.appendChild(p[2](pack));
+    panes.appendChild(sec);
+
+    var b = btn(p[0] === current ? "on" : "", p[1], function(){
+      current = p[0];
+      PANES.forEach(function(q){
+        document.getElementById("pane-" + q[0]).className = "pane" + (q[0] === current ? " on" : "");
+      });
+      Array.prototype.forEach.call(tabs.children, function(c, i){
+        c.className = PANES[i][0] === current ? "on" : "";
+      });
+      window.scrollTo(0, 0);
+    });
+    tabs.appendChild(b);
+  });
+}
+function harvestPack(){
+  return {
+    version: PACK_VERSION,
+    chars: HARV.chars(),
+    locNames: HARV.locNames(),
+    charLines: HARV.charLines(),
+    talks: HARV.talks(),
+    relTalks: HARV.relTalks(),
+    special: HARV.special(),
+    events: HARV.events(),
+    stories: HARV.stories(),
+    calendar: HARV.calendar(),
+    birthdays: HARV.birthdays(),
+    namedMobs: HARV.namedMobs(),
+    mobs: HARV.mobs(),
+    ruinLines: HARV.ruinLines(),
+  };
+}
+function checkPack(pack){
+  var warns = [];
+  var ids = {};
+  pack.events.forEach(function(e){
+    if (ids["e" + e.id]) warns.push("イベントIDが重なっています: " + e.id);
+    ids["e" + e.id] = 1;
+    if (!e.lines.length) warns.push("イベント「" + e.id + "」にセリフがありません");
+  });
+  pack.stories.forEach(function(s){
+    if (ids["s" + s.id]) warns.push("ものがたりIDが重なっています: " + s.id);
+    ids["s" + s.id] = 1;
+    if (!s.chapters.length) warns.push("ものがたり「" + s.title + "」に章がありません");
+  });
+  pack.calendar.forEach(function(c){
+    var key = "c" + c.season + c.day;
+    if (ids[key]) warns.push("同じ日に行事が重なっています: " + c.season + c.day + "日目");
+    ids[key] = 1;
+    if (c.day === SEASON_LEN) warns.push("「" + c.label + "」は祭りの日と重なっています(" + c.season + SEASON_LEN + "日目)");
+  });
+  var pairTotal = 0;
+  Object.keys(pack.talks.pair).forEach(function(k){ pairTotal += pack.talks.pair[k].length; });
+  if (!pairTotal) warns.push("2人の会話が1つもありません");
+  return warns;
+}
+function download(name, text, mime){
+  var blob = new Blob([text], { type: mime || "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+}
+
+/* ---------- 読み込んだデータの受け入れ(足りない項目は既定で補う) ---------- */
+function normalizePack(raw){
+  var d = defaultPack();
+  if (!raw || typeof raw !== "object") return d;
+  var p = {};
+  p.version = PACK_VERSION;
+  p.chars = Object.assign(clone(d.chars), raw.chars || {});
+  p.locNames = Object.assign(clone(d.locNames), raw.locNames || {});
+  p.charLines = Object.assign(clone(d.charLines), raw.charLines || {});
+  var t = raw.talks || {};
+  p.talks = {
+    pair: t.pair || d.talks.pair,
+    trio: t.trio || d.talks.trio,
+    quad: Array.isArray(t.quad) ? t.quad : d.talks.quad,
+  };
+  p.relTalks = raw.relTalks || d.relTalks;
+  var sp = raw.special || {};
+  p.special = {
+    kanpai: Object.assign(clone(d.special.kanpai), sp.kanpai || {}),
+    nightSpecials: Array.isArray(sp.nightSpecials) ? sp.nightSpecials : d.special.nightSpecials,
+  };
+  // 古い形式(訪問者ひとり)も受け入れる
+  p.special.nightSpecials = p.special.nightSpecials.map(function(n){
+    var visits = Array.isArray(n.visits) ? n.visits
+      : (n.visitor ? [{ visitor:n.visitor, time:(n.visitTime == null ? 20.5 : n.visitTime),
+                        log:n.visitLog || "", lines: Array.isArray(n.visitLines) ? n.visitLines : [] }] : []);
+    var m = Object.assign({}, n, { visits: visits, soloLines: Array.isArray(n.soloLines) ? n.soloLines : [] });
+    delete m.visitor; delete m.visitTime; delete m.visitLog; delete m.visitLines;
+    return m;
+  });
+  p.events = Array.isArray(raw.events) ? raw.events : d.events;
+  p.stories = Array.isArray(raw.stories) ? raw.stories : d.stories;
+  p.calendar = Array.isArray(raw.calendar) ? raw.calendar : d.calendar;
+  p.birthdays = Object.assign(clone(d.birthdays), raw.birthdays || {});
+  p.namedMobs = Array.isArray(raw.namedMobs) ? raw.namedMobs : d.namedMobs;
+  p.mobs = Array.isArray(raw.mobs) ? raw.mobs : d.mobs;
+  p.ruinLines = Object.assign(clone(d.ruinLines), raw.ruinLines || {});
+  return p;
+}
+
+/* ---------- ボタン ---------- */
+document.getElementById("exportBtn").addEventListener("click", function(){
+  var pack;
+  try{ pack = harvestPack(); }
+  catch(e){ showMsg("書き出せませんでした: " + (e.message || e), "warn"); return; }
+  var warns = checkPack(pack);
+  download("シナリオ.json", JSON.stringify(pack, null, 2));
+  if (warns.length) showMsg("書き出しました。気になるところ: " + warns.join(" / "), "warn");
+  else showMsg("シナリオ.json を書き出しました。ゲームの ⚙️設定 →「シナリオを読み込む」から取り込んでください。", "ok");
+  setState("書き出しました", true);
+});
+document.getElementById("loadFile").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var raw = JSON.parse(String(r.result));
+      buildAll(normalizePack(raw));
+      showMsg("読み込みました。続きから編集できます。", "ok");
+      setState("読み込みました", true);
+    } catch(err){
+      showMsg("このファイルは読み込めませんでした(" + (err.message || err) + ")。シナリオ.json を選んでください。", "warn");
+    }
+  };
+  r.readAsText(f);
+});
+document.getElementById("resetBtn").addEventListener("click", function(){
+  if (!window.confirm("編集した内容を捨てて、はじめの内容に戻しますか?")) return;
+  buildAll(defaultPack());
+  showMsg("はじめの内容に戻しました。", "ok");
+  setState("はじめの内容", false);
+});
+
+buildAll(defaultPack());
+
+</script>
+</body>
+</html>
